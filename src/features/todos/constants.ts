@@ -1,0 +1,112 @@
+import {
+  Clock,
+  MoonStar,
+  SquarePen,
+  Sun,
+  Sunrise,
+  Trash,
+  type LucideIcon,
+} from 'lucide-react'
+import type { AutoAnimateOptions } from '@formkit/auto-animate'
+import type { RepeatType, TimeType } from '../../types/todo'
+
+/**
+ * 任务在分类之间移动时的动画参数，缓存与入场的节奏和弹窗保持一致。
+ * 卡片与空态提示同高（48px），所以「唯一一个任务被勾掉」时两者会叠在同一个位置
+ * 交叉淡入淡出，看起来就是卡片变成了新增提示，反之亦然。
+ */
+export const LIST_ANIMATION: Partial<AutoAnimateOptions> = {
+  duration: 240,
+  easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+}
+
+export interface TimeTypeConfig {
+  key: TimeType
+  label: string
+  icon: LucideIcon
+  /** 分类 pill 的 Tailwind 背景类 */
+  pillClass: string
+  /** 空分类下虚线输入框的占位文案 */
+  placeholder: string
+}
+
+export const TIME_TYPE_CONFIG: TimeTypeConfig[] = [
+  {
+    key: 'anytime',
+    label: '随时',
+    icon: Clock,
+    pillClass: 'bg-pill-anytime',
+    placeholder: '今天随时都行',
+  },
+  {
+    key: 'morning',
+    label: '上午',
+    icon: Sunrise,
+    pillClass: 'bg-pill-morning',
+    placeholder: '你早上有什么待办？',
+  },
+  {
+    key: 'afternoon',
+    label: '白天',
+    icon: Sun,
+    pillClass: 'bg-pill-daytime',
+    placeholder: '你白天要做什么？',
+  },
+  {
+    key: 'evening',
+    label: '晚上',
+    icon: MoonStar,
+    pillClass: 'bg-pill-evening',
+    placeholder: '以你喜欢的方式结束一天',
+  },
+]
+
+export const TIME_TYPE_MAP: Record<TimeType, TimeTypeConfig> = {
+  anytime: TIME_TYPE_CONFIG[0],
+  morning: TIME_TYPE_CONFIG[1],
+  afternoon: TIME_TYPE_CONFIG[2],
+  evening: TIME_TYPE_CONFIG[3],
+}
+
+export interface RepeatTypeConfig {
+  key: RepeatType
+  label: string
+}
+
+export const REPEAT_TYPE_CONFIG: RepeatTypeConfig[] = [
+  { key: 'daily', label: '每天' },
+  { key: 'weekday', label: '工作日' },
+  { key: 'weekly', label: '每周' },
+  { key: 'none', label: '否' },
+]
+
+export const REPEAT_TYPE_MAP: Record<RepeatType, RepeatTypeConfig> = {
+  daily: REPEAT_TYPE_CONFIG[0],
+  weekday: REPEAT_TYPE_CONFIG[1],
+  weekly: REPEAT_TYPE_CONFIG[2],
+  none: REPEAT_TYPE_CONFIG[3],
+}
+
+/** 完成分类的标题 */
+export const DONE_CATEGORY_LABEL = '完成'
+
+/** 新增任务弹窗的默认值：时间「随时」、重复「每天」 */
+export const DEFAULT_TIME_TYPE: TimeType = 'anytime'
+export const DEFAULT_REPEAT_TYPE: RepeatType = 'daily'
+
+export interface ActionMenuItem {
+  key: string
+  label: string
+  icon: LucideIcon
+  /** 红色危险项 */
+  danger?: boolean
+}
+
+/** 操作列表只保留已实现的两项，避免出现点了没反应的入口 */
+export const ACTION_MENU_ITEMS: ActionMenuItem[] = [
+  { key: 'edit', label: '编辑任务', icon: SquarePen },
+  { key: 'delete', label: '删除任务', icon: Trash, danger: true },
+]
+
+export const ACTION_MENU_EDIT_KEY = 'edit'
+export const ACTION_MENU_DELETE_KEY = 'delete'

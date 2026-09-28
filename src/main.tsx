@@ -1,0 +1,27 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router'
+import { Toaster } from '@/components/ui/toaster'
+import './index.css'
+import { router } from './routes'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // mock 接口出错就是出错，不重试
+      retry: false,
+      // 底部 Tab 来回切时不重新拉取，避免每次都闪一次骨架屏
+      staleTime: 30_000,
+    },
+  },
+})
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <Toaster />
+    </QueryClientProvider>
+  </StrictMode>,
+)

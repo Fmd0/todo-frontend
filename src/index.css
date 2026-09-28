@@ -1,0 +1,235 @@
+@import 'tailwindcss';
+
+/**
+ * 设计稿取色。:root 只放原始值，工具类统一从 @theme 生成，
+ * 组件里不出现任何硬编码颜色。
+ */
+:root {
+  /* 基础语义色 */
+  --canvas: #f7f6f8;
+  --surface: #ffffff;
+  --surface-raised: #fbfafb;
+  --surface-frame: #e6e5e9;
+  --ink: #2a2a2a;
+  --ink-strong: #1a1a1a;
+  --ink-muted: #9a9a9a;
+  --line: #e5e4e7;
+  --line-dashed: #c8c8c8;
+  --brand: #7c5ce0;
+  --danger: #e5484d;
+  --check-done: #666666;
+  --secondary-surface: #efeeF1;
+  --date-selected: #e5e7eb;
+
+  /* 渐变：PRO 胶囊与右下角头像 */
+  --pro-from: #cbb9f7;
+  --pro-to: #e6dcfd;
+  --mascot-from: #b9a3f0;
+  --mascot-to: #dccdfc;
+
+  /* 分类 pill 底色 */
+  --pill-anytime: #ededed;
+  --pill-morning: #fceae1;
+  --pill-daytime: #e8edfb;
+  --pill-evening: #ede9fb;
+  --pill-done: #ededed;
+
+  /* shadcn/ui 语义变量，供 src/components/ui 下的组件消费 */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink-strong);
+  --primary-foreground: var(--surface);
+  --secondary: var(--secondary-surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--secondary-surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--secondary-surface);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--surface);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
+
+  --radius: 1.25rem;
+}
+
+@theme inline {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-frame: var(--surface-frame);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-dashed: var(--line-dashed);
+  --color-brand: var(--brand);
+  --color-danger: var(--danger);
+  --color-check-done: var(--check-done);
+  --color-date-selected: var(--date-selected);
+
+  --color-pill-anytime: var(--pill-anytime);
+  --color-pill-morning: var(--pill-morning);
+  --color-pill-daytime: var(--pill-daytime);
+  --color-pill-evening: var(--pill-evening);
+  --color-pill-done: var(--pill-done);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 8px);
+
+  /* 弹窗进出场动画 */
+  --animate-overlay-in: overlay-in 200ms ease-out;
+  --animate-overlay-out: overlay-out 180ms ease-in;
+  --animate-sheet-in: sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-out: sheet-out 200ms ease-in;
+  --animate-dialog-in: dialog-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-dialog-out: dialog-out 160ms ease-in;
+  --animate-popover-in: popover-in 180ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
+
+  @keyframes sheet-out {
+    to {
+      transform: translateY(110%);
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface-frame);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input {
+    font: inherit;
+  }
+
+  /* preflight 把按钮设成了 cursor: default，这里恢复可点手势 */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  /* 桌面端键盘 Tab 的焦点反馈 */
+  button:focus-visible,
+  a:focus-visible,
+  [role='button']:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+@utility pro-gradient {
+  background-image: linear-gradient(90deg, var(--pro-from), var(--pro-to));
+}
+
+@utility mascot-gradient {
+  background-image: linear-gradient(160deg, var(--mascot-from), var(--mascot-to));
+}
+
+/* 移动端优先：窄屏铺满，宽屏居中成手机框 */
+#root {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100svh;
+  margin: 0 auto;
+  background: var(--canvas);
+  background-image: radial-gradient(
+    120% 40% at 50% 0%,
+    rgba(124, 92, 224, 0.08),
+    transparent 70%
+  );
+}
+
+@media (min-width: 480px) {
+  #root {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+}

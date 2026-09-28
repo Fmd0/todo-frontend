@@ -1,0 +1,91 @@
+import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
+import { toDateKey } from './format'
+
+/** 模拟网络延迟（毫秒） */
+const LATENCY_MS = 600
+
+/** 标题包含该关键词时接口必定失败，用于演示失败提示 */
+const FAILURE_KEYWORD = '失败'
+
+let sequence = 0
+
+function nextId(): string {
+  sequence += 1
+  return `todo-${sequence}`
+}
+
+/** 首屏种子数据，对齐设计稿：白天 1 项、完成 1 项、其余分类为空 */
+function createSeedTodos(): Todo[] {
+  const today = toDateKey(new Date())
+  return [
+    {
+      id: 'seed-daytime',
+      title: '1',
+      durationMinutes: 30,
+      timeType: 'afternoon',
+      repeat: 'daily',
+      date: today,
+      completed: false,
+    },
+    {
+      id: 'seed-morning',
+      title: '起床',
+      emoji: '🌅',
+      timeType: 'morning',
+      repeat: 'daily',
+      date: today,
+      completed: true,
+    },
+  ]
+}
+
+let db: Todo[] = createSeedTodos()
+
+function delay(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, LATENCY_MS)
+  })
+}
+
+/** 标题含「失败」时判定为失败；其余一律成功，保证演示可复现 */
+function isForcedFailure(title: string | undefined): boolean {
+  return title?.includes(FAILURE_KEYWORD) ?? false
+}
+
+export async function fetchTodos(date: string): Promise<Todo[]> {
+  await delay()
+  return db.filter((todo) => todo.date === date)
+}
+
+export async function createTodo(draft: TodoDraft): Promise<Todo> {
+  await delay()
+  if (isForcedFailure(draft.title)) {
+    throw new Error('新增失败')
+  }
+  const created: Todo = { id: nextId(), completed: false, ...draft }
+  db = [...db, created]
+  return created
+}
+
+export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
+  await delay()
+  const current = db.find((todo) => todo.id === id)
+  if (!current) {
+    throw new Error('任务不存在')
+  }
+  if (isForcedFailure(patch.title)) {
+    throw new Error('保存失败')
+  }
+  const updated: Todo = { ...current, ...patch }
+  db = db.map((todo) => (todo.id === id ? updated : todo))
+  return updated
+}
+
+export async function deleteTodo(id: string): Promise<void> {
+  await delay()
+  const exists = db.some((todo) => todo.id === id)
+  if (!exists) {
+    throw new Error('任务不存在')
+  }
+  db = db.filter((todo) => todo.id !== id)
+}
