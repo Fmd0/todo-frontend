@@ -46,9 +46,12 @@ function readConfettiColors(): string[] | undefined {
  *
  * 库自己把 canvas 挂到 body 上（pointer-events:none，不挡后续点击），
  * 且默认实例就跑在 Web Worker 里，主线程零渲染开销。
+ *
+ * 返回的 Promise 在第一波粒子发出时兑现（不含第二、三波）：首次调用要现拉 confetti
+ * 的分包，调用方靠它才能确定「礼花已经出现」，而不是按固定延时猜。
  */
-export function celebrateTaskDone(): void {
-  void loadConfetti().then((confetti) => {
+export function celebrateTaskDone(): Promise<void> {
+  return loadConfetti().then((confetti) => {
     const colors = readConfettiColors()
     const origin = { x: 0.5, y: 0.62 }
     const shared = { origin, colors, angle: 90, disableForReducedMotion: true }

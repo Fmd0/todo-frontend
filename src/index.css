@@ -17,6 +17,7 @@
   --line-dashed: #c8c8c8;
   --brand: #7c5ce0;
   --danger: #e5484d;
+  --success: #30a46c;
   --check-done: #666666;
   --secondary-surface: #efeeF1;
   --date-selected: #e5e7eb;
@@ -74,6 +75,7 @@
   --color-line-dashed: var(--line-dashed);
   --color-brand: var(--brand);
   --color-danger: var(--danger);
+  --color-success: var(--success);
   --color-check-done: var(--check-done);
   --color-date-selected: var(--date-selected);
 

@@ -9,3 +9,8 @@ export const TOAST_MESSAGES = {
   deleteSuccess: '已删除任务',
   deleteFailure: '删除失败',
 } as const
+
+/** 勾选完成后的进度提示，数字由调用点算好传进来 */
+export function completedProgressMessage(completed: number, total: number): string {
+  return `已完成任务 ${completed}/${total}`
+}
