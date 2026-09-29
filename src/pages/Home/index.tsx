@@ -8,6 +8,7 @@ import { WeekStrip } from '@/features/todos/components/WeekStrip'
 import { DEFAULT_TIME_TYPE } from '@/features/todos/constants'
 import { useTodoModalStore } from '@/features/todos/store/useTodoModalStore'
 import { useTodosQuery, useToggleTodo } from '@/hooks/useTodos'
+import { celebrateTaskDone } from '@/lib/confetti'
 import { fromDateKey, toDateKey } from '@/lib/format'
 import type { TimeType, Todo } from '@/types/todo'
 import { ErrorState, LoadingState } from './HomeStates'
@@ -32,6 +33,9 @@ function Home() {
   }
 
   function handleToggle(todo: Todo): void {
+    // 只在「未完成 → 完成」时撒花；取消勾选不庆祝
+    if (!todo.completed) celebrateTaskDone()
+
     toggleMutation.mutate({
       id: todo.id,
       date: todo.date,
