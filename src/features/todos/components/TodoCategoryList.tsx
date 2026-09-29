@@ -1,6 +1,6 @@
-import { useAutoAnimate } from '@formkit/auto-animate/react'
 import type { Todo, TimeType } from '@/types/todo'
 import { LIST_ANIMATION, TIME_TYPE_CONFIG } from '../constants'
+import { useListAnimation } from '../useListAnimation'
 import { DoneCategorySection } from './DoneCategorySection'
 import { TodoCategorySection } from './TodoCategorySection'
 
@@ -21,7 +21,7 @@ function TodoCategoryList({
   const doneTodos = todos.filter((todo) => todo.completed)
   // auto-animate 只管自己直接子节点的增删，所以「完成」分类整体的出现 / 消失
   // 得在分类这一层接管；分类内部的卡片增删由各自的 <ul> 负责。
-  const [listRef] = useAutoAnimate<HTMLDivElement>(LIST_ANIMATION)
+  const listRef = useListAnimation<HTMLDivElement>(LIST_ANIMATION)
 
   return (
     <div ref={listRef} className="space-y-5">

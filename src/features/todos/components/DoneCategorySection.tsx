@@ -1,7 +1,7 @@
-import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useState } from 'react'
 import type { Todo } from '@/types/todo'
 import { DONE_CATEGORY_LABEL, LIST_ANIMATION } from '../constants'
+import { useListAnimation } from '../useListAnimation'
 import { CategoryPill } from './CategoryPill'
 import { TodoCard } from './TodoCard'
 
@@ -19,7 +19,7 @@ function DoneCategorySection({
 }: DoneCategorySectionProps) {
   const [collapsed, setCollapsed] = useState(false)
   // 取消勾选时任务从这里飞走，交给 auto-animate 做淡出
-  const [listRef] = useAutoAnimate<HTMLUListElement>(LIST_ANIMATION)
+  const listRef = useListAnimation<HTMLUListElement>(LIST_ANIMATION)
 
   return (
     <section className="space-y-3">

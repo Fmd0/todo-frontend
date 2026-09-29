@@ -1,7 +1,7 @@
-import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useState } from 'react'
 import type { Todo, TimeType } from '@/types/todo'
 import { LIST_ANIMATION, type TimeTypeConfig } from '../constants'
+import { useListAnimation } from '../useListAnimation'
 import { AddCircleButton } from './AddCircleButton'
 import { CategoryPill } from './CategoryPill'
 import { EmptyCategoryPrompt } from './EmptyCategoryPrompt'
@@ -25,7 +25,7 @@ function TodoCategorySection({
 }: TodoCategorySectionProps) {
   const [collapsed, setCollapsed] = useState(false)
   // 任务在分类之间移动时的淡入淡出由这里驱动：auto-animate 监听 <ul> 子节点的增删与位移
-  const [listRef] = useAutoAnimate<HTMLUListElement>(LIST_ANIMATION)
+  const listRef = useListAnimation<HTMLUListElement>(LIST_ANIMATION)
   const isEmpty = todos.length === 0
   // 空分类没有内容可折叠，且「先收起、后清空」时不该卡在收起态
   const isCollapsed = collapsed && !isEmpty
