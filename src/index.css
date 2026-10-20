@@ -13,6 +13,7 @@
   --ink: #2a2a2a;
   --ink-strong: #1a1a1a;
   --ink-muted: #9a9a9a;
+  --ink-placeholder: #b2b2b2;
   --line: #e5e4e7;
   --line-dashed: #c8c8c8;
   --brand: #7c5ce0;
@@ -21,6 +22,10 @@
   --check-done: #666666;
   --secondary-surface: #efeeF1;
   --date-selected: #e5e7eb;
+  /* 详细信息弹窗整块底色，比 canvas 更暖一点 */
+  --sheet-surface: #f6f5f4;
+  /* 标题卡片右侧 emoji 圆底 */
+  --emoji-chip: #e9f3a6;
 
   /* 渐变：PRO 胶囊与右下角头像 */
   --pro-from: #cbb9f7;
@@ -71,6 +76,7 @@
   --color-ink: var(--ink);
   --color-ink-strong: var(--ink-strong);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-placeholder: var(--ink-placeholder);
   --color-line: var(--line);
   --color-line-dashed: var(--line-dashed);
   --color-brand: var(--brand);
@@ -78,6 +84,8 @@
   --color-success: var(--success);
   --color-check-done: var(--check-done);
   --color-date-selected: var(--date-selected);
+  --color-sheet-surface: var(--sheet-surface);
+  --color-emoji-chip: var(--emoji-chip);
 
   --color-pill-anytime: var(--pill-anytime);
   --color-pill-morning: var(--pill-morning);

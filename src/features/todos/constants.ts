@@ -96,9 +96,15 @@ export const DONE_CATEGORY_LABEL = '完成'
  */
 export const COMPLETE_TOAST_DELAY_MS = 600
 
-/** 新增任务弹窗的默认值：时间「随时」、重复「每天」 */
+/** 新增任务弹窗的默认值：时间「随时」、重复「否」（对齐设计稿） */
 export const DEFAULT_TIME_TYPE: TimeType = 'anytime'
-export const DEFAULT_REPEAT_TYPE: RepeatType = 'daily'
+export const DEFAULT_REPEAT_TYPE: RepeatType = 'none'
+
+/** 详细信息弹窗的默认时长，对齐设计稿的「5分钟」 */
+export const DEFAULT_DURATION_MINUTES = 5
+
+/** 时长快捷枚举，UI 末尾会再追加一个「自定义」输入 */
+export const DURATION_PRESET_MINUTES = [5, 15, 25, 30, 45, 60, 90] as const
 
 export interface ActionMenuItem {
   key: string

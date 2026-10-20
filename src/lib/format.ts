@@ -11,6 +11,11 @@ export function formatMonthTitle(date: Date): string {
   return format(date, 'yyyy年M月')
 }
 
+/** 详细信息弹窗里的完整日期，如「2026年9月29日」 */
+export function formatDateLabel(date: Date): string {
+  return format(date, 'yyyy年M月d日')
+}
+
 /** 日期条上方的星期字，如「一」 */
 export function formatWeekdayShort(date: Date): string {
   return format(date, 'EEEEE', { locale: zhCN })

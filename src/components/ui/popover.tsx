@@ -29,7 +29,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 rounded-[24px] bg-popover text-popover-foreground',
+          'group z-50 rounded-[24px] bg-popover text-popover-foreground',
           'shadow-[0_18px_50px_-12px_rgba(24,20,40,0.28)]',
           'outline-none data-[state=open]:animate-popover-in',
           className,
@@ -40,7 +40,7 @@ function PopoverContent({
         {/* 指向触发按钮的小箭头 */}
         <span
           aria-hidden="true"
-          className="absolute -top-1.5 right-9 size-3 rotate-45 rounded-[3px] bg-popover"
+          className="absolute -top-1.5 right-9 size-3 rotate-45 rounded-[3px] bg-popover group-data-[side=top]:-top-auto group-data-[side=top]:-bottom-1.5"
         />
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>

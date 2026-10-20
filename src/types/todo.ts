@@ -18,6 +18,8 @@ export interface Todo {
   repeat: RepeatType
   /** 归属日期，格式 yyyy-MM-dd */
   date: string
+  /** 备注，未填写则为 undefined */
+  notes?: string
   completed: boolean
 }
 
@@ -29,6 +31,7 @@ export interface TodoDraft {
   timeType: TimeType
   repeat: RepeatType
   date: string
+  notes?: string
 }
 
 /** 局部更新任务的字段 */

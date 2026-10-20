@@ -21,7 +21,7 @@ function createSeedTodos(): Todo[] {
     {
       id: 'seed-daytime',
       title: '1',
-      durationMinutes: 30,
+      // durationMinutes: 30,
       timeType: 'afternoon',
       repeat: 'daily',
       date: today,
