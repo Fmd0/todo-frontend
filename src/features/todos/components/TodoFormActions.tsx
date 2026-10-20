@@ -1,15 +1,19 @@
 import { Clock, LoaderCircle, MoreHorizontal, Repeat } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { OptionChip } from './OptionChip'
-
-export type PickerKey = 'time' | 'repeat'
+import type { RepeatType, TimeType } from '@/types/todo'
+import {
+  REPEAT_TYPE_CONFIG,
+  REPEAT_TYPE_MAP,
+  TIME_TYPE_CONFIG,
+  TIME_TYPE_MAP,
+} from '../constants'
+import { SimpleSelectChip } from './SimpleSelectChip'
 
 export interface TodoFormActionsProps {
-  timeLabel: string
-  repeatLabel: string
-  /** 当前展开的行内选择器 */
-  openPicker: PickerKey | null
-  onSelectPicker: (key: PickerKey) => void
+  timeType: TimeType
+  repeat: RepeatType
+  onTimeTypeChange: (timeType: TimeType) => void
+  onRepeatChange: (repeat: RepeatType) => void
   /** 打开详细信息弹窗 */
   onOpenDetail: () => void
   isPending: boolean
@@ -20,10 +24,10 @@ export interface TodoFormActionsProps {
 
 /** 表单底部操作条：时间 / 重复 chip、更多、确定按钮 */
 function TodoFormActions({
-  timeLabel,
-  repeatLabel,
-  openPicker,
-  onSelectPicker,
+  timeType,
+  repeat,
+  onTimeTypeChange,
+  onRepeatChange,
   onOpenDetail,
   isPending,
   canSubmit,
@@ -33,19 +37,27 @@ function TodoFormActions({
   return (
     <div className="flex items-center justify-between gap-2 px-0.5">
       <div className="flex items-center gap-1.5">
-        <OptionChip
+        <SimpleSelectChip
           icon={Clock}
-          label={timeLabel}
-          active={openPicker === 'time'}
+          label={TIME_TYPE_MAP[timeType].label}
           ariaLabel="选择任务时间"
-          onClick={() => onSelectPicker('time')}
+          value={timeType}
+          options={TIME_TYPE_CONFIG.map((item) => ({
+            key: item.key,
+            label: item.label,
+          }))}
+          onChange={onTimeTypeChange}
         />
-        <OptionChip
+        <SimpleSelectChip
           icon={Repeat}
-          label={repeatLabel}
-          active={openPicker === 'repeat'}
+          label={REPEAT_TYPE_MAP[repeat].label}
           ariaLabel="选择重复方式"
-          onClick={() => onSelectPicker('repeat')}
+          value={repeat}
+          options={REPEAT_TYPE_CONFIG.map((item) => ({
+            key: item.key,
+            label: item.label,
+          }))}
+          onChange={onRepeatChange}
         />
         <button
           type="button"

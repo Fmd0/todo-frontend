@@ -15,6 +15,8 @@ export interface TodoFormValues {
   repeat: RepeatType
   durationMinutes: number
   notes: string
+  /** 任务归属日期，格式 yyyy-MM-dd */
+  date: string
 }
 
 export type TodoFormPatch = Partial<TodoFormValues>
@@ -49,6 +51,7 @@ export function useTodoForm({
     repeat: todo?.repeat ?? DEFAULT_REPEAT_TYPE,
     durationMinutes: todo?.durationMinutes ?? DEFAULT_DURATION_MINUTES,
     notes: todo?.notes ?? '',
+    date: todo?.date ?? date,
   }))
 
   const createMutation = useCreateTodo()
@@ -71,7 +74,7 @@ export function useTodoForm({
       repeat: values.repeat,
       durationMinutes: values.durationMinutes,
       notes: values.notes.trim() || undefined,
-      date,
+      date: values.date,
       emoji: todo?.emoji,
     }
 

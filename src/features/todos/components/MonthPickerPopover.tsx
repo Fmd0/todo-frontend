@@ -1,10 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { SelectPopoverContent } from '@/components/ui/select-popover'
 import { formatMonthTitle } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { MonthCalendar } from './MonthCalendar'
@@ -39,7 +36,11 @@ function MonthPickerPopover({
           />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-87.5 max-w-[88vw] p-0">
+      <SelectPopoverContent
+        side="bottom"
+        align="end"
+        className="w-[350px] max-w-[88vw] p-0"
+      >
         <MonthCalendar
           selectedDate={selectedDate}
           onSelect={(date) => {
@@ -47,7 +48,7 @@ function MonthPickerPopover({
             setOpen(false)
           }}
         />
-      </PopoverContent>
+      </SelectPopoverContent>
     </Popover>
   )
 }

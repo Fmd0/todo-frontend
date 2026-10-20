@@ -26,6 +26,8 @@
   --sheet-surface: #f6f5f4;
   /* 标题卡片右侧 emoji 圆底 */
   --emoji-chip: #e9f3a6;
+  /* 时长滚轮选中行的高亮带 */
+  --select-track: #e8e7e7;
 
   /* 渐变：PRO 胶囊与右下角头像 */
   --pro-from: #cbb9f7;
@@ -86,6 +88,7 @@
   --color-date-selected: var(--date-selected);
   --color-sheet-surface: var(--sheet-surface);
   --color-emoji-chip: var(--emoji-chip);
+  --color-select-track: var(--select-track);
 
   --color-pill-anytime: var(--pill-anytime);
   --color-pill-morning: var(--pill-morning);

@@ -2,7 +2,16 @@
 export type TimeType = 'anytime' | 'morning' | 'afternoon' | 'evening'
 
 /** 任务重复规则 */
-export type RepeatType = 'daily' | 'weekday' | 'weekly' | 'none'
+export type RepeatType =
+  | 'daily'
+  | 'weekday'
+  | 'weekly'
+  | 'weekend'
+  | 'biweekly'
+  | 'monthly'
+  | 'yearly'
+  | 'custom'
+  | 'none'
 
 /** 列表分类：4 个时间段 + 完成 */
 export type CategoryKey = TimeType | 'done'

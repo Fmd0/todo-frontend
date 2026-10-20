@@ -2,17 +2,10 @@ import { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import type { Todo, TimeType } from '@/types/todo'
-import {
-  REPEAT_TYPE_CONFIG,
-  REPEAT_TYPE_MAP,
-  TIME_TYPE_CONFIG,
-  TIME_TYPE_MAP,
-} from '../constants'
 import { useTodoForm } from '../hooks/useTodoForm'
 import { useTodoModalStore } from '../store/useTodoModalStore'
-import { OptionPanel } from './OptionPanel'
 import { TodoDetailSheet } from './TodoDetailSheet'
-import { TodoFormActions, type PickerKey } from './TodoFormActions'
+import { TodoFormActions } from './TodoFormActions'
 
 export interface AddTodoSheetProps {
   mode: 'create' | 'edit'
@@ -33,7 +26,6 @@ function AddTodoSheet({
 }: AddTodoSheetProps) {
   const closeForm = useTodoModalStore((state) => state.closeForm)
   const openDeleteConfirm = useTodoModalStore((state) => state.openDeleteConfirm)
-  const [openPicker, setOpenPicker] = useState<PickerKey | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const { values, isEdit, isPending, canSubmit, patch, submit } = useTodoForm({
     mode,
@@ -73,45 +65,16 @@ function AddTodoSheet({
           />
 
           <TodoFormActions
-            timeLabel={TIME_TYPE_MAP[values.timeType].label}
-            repeatLabel={REPEAT_TYPE_MAP[values.repeat].label}
-            openPicker={openPicker}
-            onSelectPicker={(key) =>
-              setOpenPicker((current) => (current === key ? null : key))
-            }
-            onOpenDetail={() => {
-              setOpenPicker(null)
-              setDetailOpen(true)
-            }}
+            timeType={values.timeType}
+            repeat={values.repeat}
+            onTimeTypeChange={(timeType) => patch({ timeType })}
+            onRepeatChange={(repeat) => patch({ repeat })}
+            onOpenDetail={() => setDetailOpen(true)}
             isPending={isPending}
             canSubmit={canSubmit}
             submitLabel={isEdit ? '保存' : '确定'}
             onSubmit={submit}
           />
-
-          {openPicker === 'time' && (
-            <OptionPanel
-              label="选择任务时间"
-              options={TIME_TYPE_CONFIG}
-              value={values.timeType}
-              onChange={(timeType) => {
-                patch({ timeType })
-                setOpenPicker(null)
-              }}
-            />
-          )}
-
-          {openPicker === 'repeat' && (
-            <OptionPanel
-              label="选择重复方式"
-              options={REPEAT_TYPE_CONFIG}
-              value={values.repeat}
-              onChange={(repeat) => {
-                patch({ repeat })
-                setOpenPicker(null)
-              }}
-            />
-          )}
         </SheetContent>
       </Sheet>
 
@@ -120,7 +83,6 @@ function AddTodoSheet({
           mode={mode}
           todo={todo}
           values={values}
-          date={date}
           isPending={isPending}
           canSubmit={canSubmit}
           onPatch={patch}

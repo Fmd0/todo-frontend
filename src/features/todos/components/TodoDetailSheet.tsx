@@ -10,7 +10,6 @@ export interface TodoDetailSheetProps {
   mode: 'create' | 'edit'
   todo: Todo | null
   values: TodoFormValues
-  date: string
   isPending: boolean
   canSubmit: boolean
   onPatch: (next: TodoFormPatch) => void
@@ -26,7 +25,6 @@ function TodoDetailSheet({
   mode,
   todo,
   values,
-  date,
   isPending,
   canSubmit,
   onPatch,
@@ -57,7 +55,9 @@ function TodoDetailSheet({
             <X className="size-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
 
-          <h2 className="text-[22px] font-semibold text-ink-strong">{title}</h2>
+          <h2 className="translate-y-[3px] text-[19px] font-semibold text-ink-strong">
+            {title}
+          </h2>
 
           <button
             type="button"
@@ -87,7 +87,7 @@ function TodoDetailSheet({
               onKeyDown={(event) => {
                 if (event.key === 'Enter') onSubmit()
               }}
-              className="h-full text-[20px] font-medium"
+              className="h-full text-[18px]"
             />
 
             <span
@@ -105,10 +105,11 @@ function TodoDetailSheet({
             timeType={values.timeType}
             repeat={values.repeat}
             durationMinutes={values.durationMinutes}
-            date={date}
+            date={values.date}
             onTimeTypeChange={(timeType) => onPatch({ timeType })}
             onRepeatChange={(repeat) => onPatch({ repeat })}
             onDurationChange={(durationMinutes) => onPatch({ durationMinutes })}
+            onDateChange={(date) => onPatch({ date })}
           />
 
           <textarea
@@ -116,7 +117,7 @@ function TodoDetailSheet({
             aria-label="任务备注"
             placeholder="在此输入笔记........"
             onChange={(event) => onPatch({ notes: event.target.value })}
-            className="mt-3 h-[100px] w-full resize-none rounded-[28px] bg-surface p-4 text-[18px] leading-relaxed text-ink outline-none placeholder:text-ink-placeholder"
+            className="mt-3 h-[100px] w-full resize-none rounded-[28px] bg-surface p-4 text-[17px] leading-relaxed text-ink outline-none placeholder:text-ink-placeholder"
           />
         </div>
 
@@ -134,7 +135,7 @@ function TodoDetailSheet({
           <Button
             onClick={onSubmit}
             disabled={!canSubmit}
-            className="h-12 bg-surface px-4 text-[18px] font-medium text-ink-strong shadow-[0_1px_2px_rgba(24,20,40,0.06)] hover:bg-surface/80 disabled:opacity-60"
+            className="h-12 bg-surface px-4 text-[17px] font-medium text-ink-strong shadow-[0_1px_2px_rgba(24,20,40,0.06)] hover:bg-surface/80 disabled:opacity-60"
           >
             {isPending ? (
               <LoaderCircle

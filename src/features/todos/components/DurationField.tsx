@@ -1,122 +1,86 @@
 import { Clock } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
+import { SelectPopoverContent } from '@/components/ui/select-popover'
 import { formatDuration } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import { DURATION_PRESET_MINUTES } from '../constants'
+import { WheelColumn } from './WheelColumn'
+
+const HOURS = Array.from({ length: 24 }, (_, index) => index)
+const MINUTES = Array.from({ length: 12 }, (_, index) => index * 5)
 
 export interface DurationFieldProps {
   value: number
   onChange: (value: number) => void
 }
 
-/** 时长：快捷枚举 + 最后一项自定义分钟数 */
+/** 时长：双列滚轮，选到任意小时 / 5 分钟组合 */
 function DurationField({ value, onChange }: DurationFieldProps) {
   const [open, setOpen] = useState(false)
-  const [customOpen, setCustomOpen] = useState(false)
-  const [customValue, setCustomValue] = useState(String(value))
-
-  function handleOpenChange(next: boolean): void {
-    setOpen(next)
-    if (!next) setCustomOpen(false)
-  }
-
-  function applyCustom(): void {
-    const minutes = Number(customValue)
-    if (!Number.isInteger(minutes) || minutes <= 0 || minutes > 1440) return
-    onChange(minutes)
-    setOpen(false)
-    setCustomOpen(false)
-  }
+  const hours = Math.min(23, Math.floor(value / 60))
+  const minutes = value % 60
+  const fullMinutes = MINUTES.reduce(
+    (closest, candidate) =>
+      Math.abs(candidate - minutes) < Math.abs(closest - minutes)
+        ? candidate
+        : closest,
+    MINUTES[0],
+  )
 
   return (
-    <Popover open={open} onOpenChange={handleOpenChange}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
           aria-label="选择任务时长"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[18px] text-ink"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[17px] text-ink"
         >
           <Clock className="size-[18px]" aria-hidden="true" />
-          <span className="whitespace-nowrap">{formatDuration(value)}</span>
+          <span className="whitespace-nowrap tabular-nums">
+            {formatDuration(value)}
+          </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent
+      <SelectPopoverContent
         side="top"
         align="end"
-        // 详细信息弹窗是 z-60 的 Dialog，浮层必须再高一层
-        className="z-[70] w-[200px] p-2"
+        alignOffset={16}
+        sideOffset={18}
+        className="h-[228px] w-[300px] p-0"
       >
-        <div role="listbox" aria-label="选择任务时长" className="space-y-0.5">
-          {DURATION_PRESET_MINUTES.map((minutes) => {
-            const selected = minutes === value
-            return (
-              <button
-                key={minutes}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                onClick={() => {
-                  onChange(minutes)
-                  setOpen(false)
-                }}
-                className={cn(
-                  'flex h-10 w-full items-center rounded-[13px] px-3 text-left text-[16px]',
-                  selected
-                    ? 'bg-ink-strong text-surface'
-                    : 'text-ink hover:bg-secondary',
-                )}
-              >
-                {formatDuration(minutes)}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="my-1 h-px bg-line" />
-
-        {customOpen ? (
-          <form
-            className="flex items-center gap-1.5 px-1 pb-1"
-            onSubmit={(event) => {
-              event.preventDefault()
-              applyCustom()
-            }}
-          >
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={1440}
-              value={customValue}
-              aria-label="自定义时长（分钟）"
-              placeholder="分钟数"
-              onChange={(event) => setCustomValue(event.target.value)}
-              className="h-9 w-full rounded-full bg-secondary px-3 text-[15px]"
+        <div className="absolute inset-0 overflow-hidden rounded-[32px]">
+          <div className="absolute inset-x-0 top-0 bottom-3">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-[9px] top-1/2 h-[31px] -translate-y-1/2 rounded-full bg-select-track"
             />
-            <Button type="submit" size="sm" className="h-9 px-3">
-              确定
-            </Button>
-          </form>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setCustomValue(String(value))
-              setCustomOpen(true)
-            }}
-            className="flex h-10 w-full items-center rounded-[13px] px-3 text-left text-[16px] text-ink hover:bg-secondary"
-          >
-            自定义时长…
-          </button>
-        )}
-      </PopoverContent>
+            <div className="absolute inset-y-0 right-[33px] left-[9px] flex">
+              <WheelColumn
+                ariaLabel="选择小时"
+                values={HOURS}
+                value={hours}
+                unit="小时"
+                onChange={(nextHours) => onChange(nextHours * 60 + fullMinutes)}
+              />
+              <WheelColumn
+                ariaLabel="选择分钟"
+                values={MINUTES}
+                value={fullMinutes}
+                unit="分钟"
+                onChange={(nextMinutes) => onChange(hours * 60 + nextMinutes)}
+              />
+            </div>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface to-transparent"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent"
+          />
+        </div>
+      </SelectPopoverContent>
     </Popover>
   )
 }

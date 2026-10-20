@@ -70,21 +70,34 @@ export const TIME_TYPE_MAP: Record<TimeType, TimeTypeConfig> = {
 
 export interface RepeatTypeConfig {
   key: RepeatType
+  /** 简单信息弹窗里的短标签 */
   label: string
+  /** 详细信息弹窗里的完整标签 */
+  detailLabel: string
 }
 
 export const REPEAT_TYPE_CONFIG: RepeatTypeConfig[] = [
-  { key: 'daily', label: '每天' },
-  { key: 'weekday', label: '工作日' },
-  { key: 'weekly', label: '每周' },
-  { key: 'none', label: '否' },
+  { key: 'daily', label: '每天', detailLabel: '每日' },
+  { key: 'weekday', label: '工作日', detailLabel: '工作日' },
+  { key: 'weekly', label: '每周', detailLabel: '每周' },
+  { key: 'weekend', label: '周末', detailLabel: '周末' },
+  { key: 'biweekly', label: '隔周', detailLabel: '每隔一周' },
+  { key: 'monthly', label: '每月', detailLabel: '每月' },
+  { key: 'yearly', label: '每年', detailLabel: '每年' },
+  { key: 'custom', label: '自定义', detailLabel: '自定义' },
+  { key: 'none', label: '否', detailLabel: '无重复' },
 ]
 
 export const REPEAT_TYPE_MAP: Record<RepeatType, RepeatTypeConfig> = {
   daily: REPEAT_TYPE_CONFIG[0],
   weekday: REPEAT_TYPE_CONFIG[1],
   weekly: REPEAT_TYPE_CONFIG[2],
-  none: REPEAT_TYPE_CONFIG[3],
+  weekend: REPEAT_TYPE_CONFIG[3],
+  biweekly: REPEAT_TYPE_CONFIG[4],
+  monthly: REPEAT_TYPE_CONFIG[5],
+  yearly: REPEAT_TYPE_CONFIG[6],
+  custom: REPEAT_TYPE_CONFIG[7],
+  none: REPEAT_TYPE_CONFIG[8],
 }
 
 /** 完成分类的标题 */

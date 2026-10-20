@@ -1,13 +1,16 @@
-import { Calendar, Repeat } from 'lucide-react'
+import { Repeat } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { formatDateLabel, fromDateKey } from '@/lib/format'
 import type { RepeatType, TimeType } from '@/types/todo'
 import {
   REPEAT_TYPE_CONFIG,
   TIME_TYPE_CONFIG,
   TIME_TYPE_MAP,
 } from '../constants'
-import { DetailSelectField, type FieldOption } from './DetailSelectField'
+import {
+  DetailSelectField,
+  type DetailSelectOption,
+} from './DetailSelectField'
+import { DateField } from './DateField'
 import { DurationField } from './DurationField'
 
 export interface TodoDetailFieldsProps {
@@ -18,12 +21,13 @@ export interface TodoDetailFieldsProps {
   onTimeTypeChange: (value: TimeType) => void
   onRepeatChange: (value: RepeatType) => void
   onDurationChange: (value: number) => void
+  onDateChange: (value: string) => void
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex h-[60px] items-center justify-between gap-3 px-4">
-      <span className="shrink-0 text-[18px] text-ink-strong">{label}</span>
+      <span className="shrink-0 text-[17px] text-ink-strong">{label}</span>
       {children}
     </div>
   )
@@ -38,14 +42,13 @@ function TodoDetailFields({
   onTimeTypeChange,
   onRepeatChange,
   onDurationChange,
+  onDateChange,
 }: TodoDetailFieldsProps) {
-  const timeOptions: FieldOption<TimeType>[] = TIME_TYPE_CONFIG.map((item) => ({
-    key: item.key,
-    label: item.label,
-    icon: item.icon,
-  }))
-  const repeatOptions: FieldOption<RepeatType>[] = REPEAT_TYPE_CONFIG.map(
+  const timeOptions: DetailSelectOption<TimeType>[] = TIME_TYPE_CONFIG.map(
     (item) => ({ key: item.key, label: item.label }),
+  )
+  const repeatOptions: DetailSelectOption<RepeatType>[] = REPEAT_TYPE_CONFIG.map(
+    (item) => ({ key: item.key, label: item.detailLabel }),
   )
 
   return (
@@ -57,18 +60,12 @@ function TodoDetailFields({
           options={timeOptions}
           triggerIcon={TIME_TYPE_MAP[timeType].icon}
           triggerClassName={TIME_TYPE_MAP[timeType].pillClass}
-          side="bottom"
           onChange={onTimeTypeChange}
         />
       </DetailRow>
 
       <DetailRow label="日期">
-        <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[18px] text-ink">
-          <Calendar className="size-[18px]" aria-hidden="true" />
-          <span className="whitespace-nowrap">
-            {formatDateLabel(fromDateKey(date))}
-          </span>
-        </span>
+        <DateField date={date} onSelect={onDateChange} />
       </DetailRow>
 
       <DetailRow label="时长">
@@ -82,7 +79,6 @@ function TodoDetailFields({
           options={repeatOptions}
           triggerIcon={Repeat}
           triggerClassName="bg-sheet-surface"
-          side="top"
           onChange={onRepeatChange}
         />
       </DetailRow>
