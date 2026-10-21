@@ -1,9 +1,12 @@
 import { Check, LoaderCircle, Lock, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 import type { Todo } from '@/types/todo'
 import type { TodoFormPatch, TodoFormValues } from '../hooks/useTodoForm'
+import { TodoDeleteConfirm } from './TodoDeleteConfirm'
 import { TodoDetailFields } from './TodoDetailFields'
 
 export interface TodoDetailSheetProps {
@@ -14,10 +17,8 @@ export interface TodoDetailSheetProps {
   canSubmit: boolean
   onPatch: (next: TodoFormPatch) => void
   onSubmit: () => void
-  /** 关闭详细信息，回到简单信息弹窗 */
+  /** 关闭详细信息：新增态回到简单弹窗，编辑态直接收起表单 */
   onClose: () => void
-  /** 左下角垃圾桶：编辑态删除任务，新增态放弃本次填写 */
-  onDiscard: () => void
 }
 
 /** 详细信息弹窗：对齐设计稿的整屏抽屉，去掉警报、子任务和多余加号 */
@@ -30,9 +31,10 @@ function TodoDetailSheet({
   onPatch,
   onSubmit,
   onClose,
-  onDiscard,
 }: TodoDetailSheetProps) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const isEdit = mode === 'edit' && todo !== null
+  const showTrash = isEdit && !confirmingDelete
   const title = isEdit ? '编辑任务' : '新增任务'
   const emoji = todo?.emoji ?? '🌅'
 
@@ -121,16 +123,23 @@ function TodoDetailSheet({
           />
         </div>
 
-        <footer className="flex shrink-0 items-center justify-between px-6 pt-4 pb-7">
-          <button
-            type="button"
-            aria-label={isEdit ? '删除任务' : '放弃新增'}
-            disabled={isPending}
-            onClick={onDiscard}
-            className="grid size-12 place-items-center rounded-full border border-line bg-surface/70 text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
-          >
-            <Trash2 className="size-5" aria-hidden="true" />
-          </button>
+        <footer
+          className={cn(
+            'flex shrink-0 items-center px-6 pt-4 pb-7',
+            showTrash ? 'justify-between' : 'justify-end',
+          )}
+        >
+          {showTrash && (
+            <button
+              type="button"
+              aria-label="删除任务"
+              disabled={isPending}
+              onClick={() => setConfirmingDelete(true)}
+              className="grid size-12 place-items-center rounded-full border border-line bg-surface/70 text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+            >
+              <Trash2 className="size-5" aria-hidden="true" />
+            </button>
+          )}
 
           <Button
             onClick={onSubmit}
@@ -147,6 +156,13 @@ function TodoDetailSheet({
             )}
           </Button>
         </footer>
+
+        {confirmingDelete && todo && (
+          <TodoDeleteConfirm
+            todo={todo}
+            onCancel={() => setConfirmingDelete(false)}
+          />
+        )}
       </SheetContent>
     </Sheet>
   )
