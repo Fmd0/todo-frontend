@@ -36,7 +36,7 @@
   /* 分类 pill 底色 */
   --pill-anytime: #ededed;
   --pill-morning: #fceae1;
-  --pill-daytime: #e8edfb;
+  --pill-afternoon: #e8edfb;
   --pill-evening: #ede9fb;
   --pill-done: #ededed;
 
@@ -89,7 +89,7 @@
 
   --color-pill-anytime: var(--pill-anytime);
   --color-pill-morning: var(--pill-morning);
-  --color-pill-daytime: var(--pill-daytime);
+  --color-pill-afternoon: var(--pill-afternoon);
   --color-pill-evening: var(--pill-evening);
   --color-pill-done: var(--pill-done);
 

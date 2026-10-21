@@ -6,7 +6,13 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query'
-import { createTodo, deleteTodo, fetchTodos, updateTodo } from '../lib/mock-api'
+import {
+  createTodo,
+  deleteTodo,
+  fetchTodos,
+  setTodoCompleted,
+  updateTodo,
+} from '../lib/mock-api'
 import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
 
 export const TODO_QUERY_ROOT = 'todos'
@@ -60,11 +66,15 @@ export interface ToggleTodoInput {
  * 任务在分类之间移动的淡入淡出交给列表容器上的 auto-animate（见 TodoCategorySection /
  * DoneCategorySection），这里只负责把数据改掉，组件不参与动画。
  */
-export function useToggleTodo(): UseMutationResult<Todo, Error, ToggleTodoInput> {
+export function useToggleTodo(): UseMutationResult<
+  void,
+  Error,
+  ToggleTodoInput
+> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, completed }: ToggleTodoInput) =>
-      updateTodo(id, { completed }),
+    mutationFn: ({ id, date, completed }: ToggleTodoInput) =>
+      setTodoCompleted(id, date, completed),
     onMutate: async ({ id, date, completed }: ToggleTodoInput) => {
       // 先掐掉在飞的请求：上一轮 onSettled 触发的重取如果晚于这次点击返回，会用
       // 旧数据盖掉这次乐观更新，卡片先回弹、约 600ms 后再自己改回去。

@@ -53,11 +53,9 @@ function TodoCard({ todo, onOpen, onToggle }: TodoCardProps) {
             >
               {todo.title}
             </span>
-            {todo.durationMinutes !== undefined && (
-              <span className="block text-[13px] leading-[1.15] text-ink-muted">
-                {formatDuration(todo.durationMinutes)}
-              </span>
-            )}
+            <span className="block text-[13px] leading-[1.15] text-ink-muted">
+              {formatDuration(todo.durationMinutes)}
+            </span>
           </span>
         </button>
 

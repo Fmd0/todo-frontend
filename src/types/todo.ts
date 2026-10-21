@@ -17,23 +17,29 @@ export type CategoryKey = TimeType | 'done'
 export interface Todo {
   id: string
   title: string
-  /** 预计时长（分钟），未设置则为 undefined */
-  durationMinutes?: number
+  /** 预计时长（分钟），必填 */
+  durationMinutes: number
   /** 任务图标 emoji，未设置则渲染占位图标 */
   emoji?: string
   timeType: TimeType
   repeat: RepeatType
-  /** 归属日期，格式 yyyy-MM-dd */
+  /** 系列起始日期，格式 yyyy-MM-dd */
   date: string
+  /**
+   * 当前实例对应的日期。重复任务会在多个日期各返回一份 Todo，
+   * 完成状态按这个日期区分，而不是按系列起始日期。
+   */
+  occurrenceDate: string
   /** 备注，未填写则为 undefined */
   notes?: string
+  /** 当前 occurrenceDate 是否已完成 */
   completed: boolean
 }
 
-/** 新增/编辑弹窗提交的字段 */
+/** 新增/编辑弹窗提交的字段，除备注/图标外全部必填 */
 export interface TodoDraft {
   title: string
-  durationMinutes?: number
+  durationMinutes: number
   emoji?: string
   timeType: TimeType
   repeat: RepeatType
@@ -42,4 +48,4 @@ export interface TodoDraft {
 }
 
 /** 局部更新任务的字段 */
-export type TodoPatch = Partial<TodoDraft & Pick<Todo, 'completed'>>
+export type TodoPatch = Partial<TodoDraft>

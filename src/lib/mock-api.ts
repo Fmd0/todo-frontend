@@ -1,11 +1,21 @@
 import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
 import { toDateKey } from './format'
+import { occursOn } from './recurrence'
 
 /** 模拟网络延迟（毫秒） */
 const LATENCY_MS = 600
 
 /** 标题包含该关键词时接口必定失败，用于演示失败提示 */
 const FAILURE_KEYWORD = '失败'
+
+/**
+ * 数据库里存的是任务系列本身：
+ * - date 是系列起始日期；
+ * - completedDates 记录每个 occurrence 的完成状态，避免重复任务互相影响。
+ */
+interface TodoRecord extends Omit<Todo, 'occurrenceDate' | 'completed'> {
+  completedDates: string[]
+}
 
 let sequence = 0
 
@@ -14,32 +24,33 @@ function nextId(): string {
   return `todo-${sequence}`
 }
 
-/** 首屏种子数据，对齐设计稿：白天 1 项、完成 1 项、其余分类为空 */
-function createSeedTodos(): Todo[] {
+/** 首屏种子数据，对齐设计稿：下午 1 项、完成 1 项、其余分类为空 */
+function createSeedTodos(): TodoRecord[] {
   const today = toDateKey(new Date())
   return [
     {
-      id: 'seed-daytime',
+      id: 'seed-afternoon',
       title: '1',
-      // durationMinutes: 30,
+      durationMinutes: 30,
       timeType: 'afternoon',
       repeat: 'daily',
       date: today,
-      completed: false,
+      completedDates: [],
     },
     {
       id: 'seed-morning',
       title: '起床',
+      durationMinutes: 5,
       emoji: '🌅',
       timeType: 'morning',
       repeat: 'daily',
       date: today,
-      completed: true,
+      completedDates: [today],
     },
   ]
 }
 
-let db: Todo[] = createSeedTodos()
+let db: TodoRecord[] = createSeedTodos()
 
 function delay(): Promise<void> {
   return new Promise((resolve) => {
@@ -52,9 +63,36 @@ function isForcedFailure(title: string | undefined): boolean {
   return title?.includes(FAILURE_KEYWORD) ?? false
 }
 
+/** 必填字段兜底：标题 / 日期 / 时长不合法时不写库 */
+function assertRequiredFields(
+  task: Pick<
+    TodoDraft,
+    'title' | 'date' | 'durationMinutes' | 'timeType' | 'repeat'
+  >,
+): void {
+  if (!task.title.trim() || !task.date || !task.timeType || !task.repeat) {
+    throw new Error('任务信息不完整')
+  }
+  if (!Number.isFinite(task.durationMinutes) || task.durationMinutes <= 0) {
+    throw new Error('任务信息不完整')
+  }
+}
+
+/** 把系列记录投影成某一天的实例 */
+function toOccurrence(record: TodoRecord, date: string): Todo {
+  const { completedDates, ...task } = record
+  return {
+    ...task,
+    occurrenceDate: date,
+    completed: completedDates.includes(date),
+  }
+}
+
 export async function fetchTodos(date: string): Promise<Todo[]> {
   await delay()
-  return db.filter((todo) => todo.date === date)
+  return db
+    .filter((record) => occursOn(record, date))
+    .map((record) => toOccurrence(record, date))
 }
 
 export async function createTodo(draft: TodoDraft): Promise<Todo> {
@@ -62,9 +100,21 @@ export async function createTodo(draft: TodoDraft): Promise<Todo> {
   if (isForcedFailure(draft.title)) {
     throw new Error('新增失败')
   }
-  const created: Todo = { id: nextId(), completed: false, ...draft }
-  db = [...db, created]
-  return created
+  assertRequiredFields(draft)
+
+  const record: TodoRecord = {
+    id: nextId(),
+    title: draft.title,
+    durationMinutes: draft.durationMinutes,
+    emoji: draft.emoji,
+    timeType: draft.timeType,
+    repeat: draft.repeat,
+    date: draft.date,
+    notes: draft.notes,
+    completedDates: [],
+  }
+  db = [...db, record]
+  return toOccurrence(record, record.date)
 }
 
 export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
@@ -76,9 +126,32 @@ export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
   if (isForcedFailure(patch.title)) {
     throw new Error('保存失败')
   }
-  const updated: Todo = { ...current, ...patch }
+
+  const updated: TodoRecord = { ...current, ...patch }
+  assertRequiredFields(updated)
   db = db.map((todo) => (todo.id === id ? updated : todo))
-  return updated
+  return toOccurrence(updated, updated.date)
+}
+
+/** 只更新某一天的完成状态，不碰系列里其他日期 */
+export async function setTodoCompleted(
+  id: string,
+  date: string,
+  completed: boolean,
+): Promise<void> {
+  await delay()
+  const current = db.find((todo) => todo.id === id)
+  if (!current) {
+    throw new Error('任务不存在')
+  }
+
+  const completedDates = completed
+    ? Array.from(new Set([...current.completedDates, date]))
+    : current.completedDates.filter((item) => item !== date)
+
+  db = db.map((todo) =>
+    todo.id === id ? { ...todo, completedDates } : todo,
+  )
 }
 
 export async function deleteTodo(id: string): Promise<void> {

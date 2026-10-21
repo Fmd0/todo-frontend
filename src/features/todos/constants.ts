@@ -47,10 +47,10 @@ export const TIME_TYPE_CONFIG: TimeTypeConfig[] = [
   },
   {
     key: 'afternoon',
-    label: '白天',
+    label: '下午',
     icon: Sun,
-    pillClass: 'bg-pill-daytime',
-    placeholder: '你白天要做什么？',
+    pillClass: 'bg-pill-afternoon',
+    placeholder: '你下午要做什么？',
   },
   {
     key: 'evening',

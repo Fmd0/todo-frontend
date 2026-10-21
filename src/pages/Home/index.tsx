@@ -55,7 +55,7 @@ function Home() {
 
     toggleMutation.mutate({
       id: todo.id,
-      date: todo.date,
+      date: todo.occurrenceDate,
       completed: !todo.completed,
     })
   }

@@ -58,7 +58,11 @@ export function useTodoForm({
   const updateMutation = useUpdateTodo()
   const isPending = createMutation.isPending || updateMutation.isPending
   const isEdit = mode === 'edit' && todo !== null
-  const canSubmit = values.title.trim().length > 0 && !isPending
+  const canSubmit =
+    values.title.trim().length > 0 &&
+    values.durationMinutes > 0 &&
+    values.date.length > 0 &&
+    !isPending
 
   function patch(next: TodoFormPatch): void {
     setValues((current) => ({ ...current, ...next }))
