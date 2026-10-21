@@ -1,33 +1,51 @@
 import { Clock } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { SelectPopoverContent } from '@/components/ui/select-popover'
 import { formatDuration } from '@/lib/format'
-import { WheelColumn } from './WheelColumn'
 
-const HOURS = Array.from({ length: 24 }, (_, index) => index)
-const MINUTES = Array.from({ length: 12 }, (_, index) => index * 5)
+const MAX_HOURS = 99
+const MAX_MINUTES = 59
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max)
+}
 
 export interface DurationFieldProps {
   value: number
   onChange: (value: number) => void
 }
 
-/** 时长：双列滚轮，选到任意小时 / 5 分钟组合 */
+/** 时长：两个原生数字输入框，分别接收小时和分钟，确定后写回并关闭 */
 function DurationField({ value, onChange }: DurationFieldProps) {
   const [open, setOpen] = useState(false)
-  const hours = Math.min(23, Math.floor(value / 60))
+  const [hoursText, setHoursText] = useState('')
+  const [minutesText, setMinutesText] = useState('')
+
+  const hours = Math.floor(value / 60)
   const minutes = value % 60
-  const fullMinutes = MINUTES.reduce(
-    (closest, candidate) =>
-      Math.abs(candidate - minutes) < Math.abs(closest - minutes)
-        ? candidate
-        : closest,
-    MINUTES[0],
-  )
+  const hoursValue = clamp(Number(hoursText) || 0, 0, MAX_HOURS)
+  const minutesValue = clamp(Number(minutesText) || 0, 0, MAX_MINUTES)
+  const totalMinutes = hoursValue * 60 + minutesValue
+  const canConfirm = totalMinutes > 0
+
+  function handleOpenChange(next: boolean): void {
+    setOpen(next)
+    if (next) {
+      setHoursText(String(hours))
+      setMinutesText(String(minutes))
+    }
+  }
+
+  function confirm(): void {
+    if (!canConfirm) return
+    onChange(totalMinutes)
+    setOpen(false)
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -45,40 +63,58 @@ function DurationField({ value, onChange }: DurationFieldProps) {
         align="end"
         alignOffset={16}
         sideOffset={18}
-        className="h-[228px] w-[300px] p-0"
+        className="w-[268px] p-0"
       >
-        <div className="absolute inset-0 overflow-hidden rounded-[32px]">
-          <div className="absolute inset-x-0 top-0 bottom-3">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-[9px] top-1/2 h-[31px] -translate-y-1/2 rounded-full bg-select-track"
-            />
-            <div className="absolute inset-y-0 right-[33px] left-[9px] flex">
-              <WheelColumn
-                ariaLabel="选择小时"
-                values={HOURS}
-                value={hours}
-                unit="小时"
-                onChange={(nextHours) => onChange(nextHours * 60 + fullMinutes)}
+        <div className="p-4">
+          <div className="flex items-stretch gap-2">
+            <label className="flex-1 rounded-[18px] bg-secondary px-3 py-2 text-center">
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_HOURS}
+                value={hoursText}
+                aria-label="小时"
+                onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => setHoursText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  confirm()
+                }}
+                className="w-full bg-transparent text-center text-[24px] font-semibold tabular-nums text-ink-strong outline-none"
               />
-              <WheelColumn
-                ariaLabel="选择分钟"
-                values={MINUTES}
-                value={fullMinutes}
-                unit="分钟"
-                onChange={(nextMinutes) => onChange(hours * 60 + nextMinutes)}
+              <span className="text-[13px] text-ink-muted">小时</span>
+            </label>
+
+            <label className="flex-1 rounded-[18px] bg-secondary px-3 py-2 text-center">
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_MINUTES}
+                value={minutesText}
+                aria-label="分钟"
+                onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => setMinutesText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  confirm()
+                }}
+                className="w-full bg-transparent text-center text-[24px] font-semibold tabular-nums text-ink-strong outline-none"
               />
-            </div>
+              <span className="text-[13px] text-ink-muted">分钟</span>
+            </label>
           </div>
 
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface to-transparent"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent"
-          />
+          <Button
+            onClick={confirm}
+            disabled={!canConfirm}
+            className="mt-4 h-10 w-full rounded-full text-[16px]"
+          >
+            确定
+          </Button>
         </div>
       </SelectPopoverContent>
     </Popover>

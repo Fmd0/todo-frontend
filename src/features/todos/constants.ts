@@ -81,10 +81,8 @@ export const REPEAT_TYPE_CONFIG: RepeatTypeConfig[] = [
   { key: 'weekday', label: '工作日', detailLabel: '工作日' },
   { key: 'weekly', label: '每周', detailLabel: '每周' },
   { key: 'weekend', label: '周末', detailLabel: '周末' },
-  { key: 'biweekly', label: '隔周', detailLabel: '每隔一周' },
   { key: 'monthly', label: '每月', detailLabel: '每月' },
   { key: 'yearly', label: '每年', detailLabel: '每年' },
-  { key: 'custom', label: '自定义', detailLabel: '自定义' },
   { key: 'none', label: '否', detailLabel: '无重复' },
 ]
 
@@ -93,11 +91,9 @@ export const REPEAT_TYPE_MAP: Record<RepeatType, RepeatTypeConfig> = {
   weekday: REPEAT_TYPE_CONFIG[1],
   weekly: REPEAT_TYPE_CONFIG[2],
   weekend: REPEAT_TYPE_CONFIG[3],
-  biweekly: REPEAT_TYPE_CONFIG[4],
-  monthly: REPEAT_TYPE_CONFIG[5],
-  yearly: REPEAT_TYPE_CONFIG[6],
-  custom: REPEAT_TYPE_CONFIG[7],
-  none: REPEAT_TYPE_CONFIG[8],
+  monthly: REPEAT_TYPE_CONFIG[4],
+  yearly: REPEAT_TYPE_CONFIG[5],
+  none: REPEAT_TYPE_CONFIG[6],
 }
 
 /** 完成分类的标题 */

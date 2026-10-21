@@ -7,10 +7,8 @@ export type RepeatType =
   | 'weekday'
   | 'weekly'
   | 'weekend'
-  | 'biweekly'
   | 'monthly'
   | 'yearly'
-  | 'custom'
   | 'none'
 
 /** 列表分类：4 个时间段 + 完成 */

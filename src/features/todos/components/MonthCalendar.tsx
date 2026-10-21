@@ -90,14 +90,14 @@ function MonthCalendar({ selectedDate, onSelect }: MonthCalendarProps) {
               aria-current={selected ? 'date' : undefined}
               aria-label={`${formatDayNumber(day)}日 ${formatDayTitle(day)}`}
               onClick={() => onSelect(day)}
-              className="group grid place-items-center py-0.5"
+              className="group/day grid place-items-center py-0.5"
             >
               <span
                 className={cn(
                   'grid size-9 place-items-center rounded-full text-[17px] transition-colors',
                   selected
                     ? 'bg-brand font-semibold text-surface'
-                    : 'text-ink group-hover:bg-secondary',
+                    : 'text-ink group-hover/day:bg-secondary',
                 )}
               >
                 {index + 1}
