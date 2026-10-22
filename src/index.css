@@ -27,6 +27,17 @@
   /* 标题卡片右侧 emoji 圆底 */
   --emoji-chip: #e9f3a6;
 
+  /* 专注模式 */
+  --focus-bg-top: #e5defc;
+  --focus-bg-mid: #f4effc;
+  --focus-track: #e8e1fa;
+  --focus-accent: #9a86f7;
+  --focus-arrow: #6f5ab5;
+  --focus-tick: #7b66d9;
+  --focus-outer: #eae6f5;
+  --focus-inner: #f4e3cc;
+  --focus-button: #e4e1dc;
+
   /* 渐变：PRO 胶囊与右下角头像 */
   --pro-from: #cbb9f7;
   --pro-to: #e6dcfd;
@@ -68,6 +79,7 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: Didot, 'Bodoni 72', 'Times New Roman', serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -86,6 +98,13 @@
   --color-date-selected: var(--date-selected);
   --color-sheet-surface: var(--sheet-surface);
   --color-emoji-chip: var(--emoji-chip);
+  --color-focus-track: var(--focus-track);
+  --color-focus-accent: var(--focus-accent);
+  --color-focus-arrow: var(--focus-arrow);
+  --color-focus-tick: var(--focus-tick);
+  --color-focus-outer: var(--focus-outer);
+  --color-focus-inner: var(--focus-inner);
+  --color-focus-button: var(--focus-button);
 
   --color-pill-anytime: var(--pill-anytime);
   --color-pill-morning: var(--pill-morning);
@@ -221,6 +240,15 @@
 
 @utility mascot-gradient {
   background-image: linear-gradient(160deg, var(--mascot-from), var(--mascot-to));
+}
+
+@utility focus-gradient {
+  background-image: linear-gradient(
+    180deg,
+    var(--focus-bg-top) 0%,
+    var(--focus-bg-mid) 35%,
+    var(--surface) 62%
+  );
 }
 
 /* 移动端优先：窄屏铺满，宽屏居中成手机框 */

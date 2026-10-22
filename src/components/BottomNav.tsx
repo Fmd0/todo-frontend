@@ -1,29 +1,35 @@
-import {
-  CalendarDays,
-  ChartNoAxesColumn,
-  SquareCheck,
-  Timer,
-  type LucideIcon,
-} from 'lucide-react'
-import { NavLink } from 'react-router'
+import type { ComponentType } from 'react'
+import { NavLink, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { COMING_SOON_MESSAGE } from '@/lib/constants'
+import { formatDayNumber, fromDateKey, toDateKey } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import {
+  CalendarNavIcon,
+  FocusNavIcon,
+  ListNavIcon,
+  StatsNavIcon,
+  type NavIconProps,
+} from './nav-icons'
 
 interface NavItem {
   to: string
   label: string
-  icon: LucideIcon
+  icon: ComponentType<NavIconProps>
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: '清单', icon: SquareCheck },
-  { to: '/calendar', label: '日历', icon: CalendarDays },
-  { to: '/focus', label: '专注', icon: Timer },
-  { to: '/stats', label: '统计', icon: ChartNoAxesColumn },
+  { to: '/', label: '清单', icon: ListNavIcon },
+  { to: '/calendar', label: '日历', icon: CalendarNavIcon },
+  { to: '/focus', label: '专注', icon: FocusNavIcon },
+  { to: '/stats', label: '统计', icon: StatsNavIcon },
 ]
 
 function BottomNav() {
+  const [searchParams] = useSearchParams()
+  const selectedDateKey = searchParams.get('date') ?? toDateKey(new Date())
+  const day = formatDayNumber(fromDateKey(selectedDateKey))
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="flex w-full max-w-[390px] items-center gap-2">
@@ -39,11 +45,11 @@ function BottomNav() {
                   'grid h-[52px] flex-1 place-items-center rounded-[18px] transition-colors',
                   isActive
                     ? 'bg-secondary text-ink-strong'
-                    : 'text-ink-muted hover:bg-secondary/60 hover:text-ink',
+                    : 'text-ink/70 hover:bg-secondary/60 hover:text-ink',
                 )
               }
             >
-              <item.icon className="size-7" aria-hidden="true" />
+              <item.icon day={day} className="size-7" />
             </NavLink>
           ))}
         </nav>
