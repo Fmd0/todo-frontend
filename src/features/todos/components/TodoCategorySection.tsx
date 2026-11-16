@@ -4,6 +4,7 @@ import { LIST_ANIMATION, type TimeTypeConfig } from '../constants'
 import { useListAnimation } from '../useListAnimation'
 import { AddCircleButton } from './AddCircleButton'
 import { CategoryPill } from './CategoryPill'
+import { CollapsibleList } from './CollapsibleList'
 import { EmptyCategoryPrompt } from './EmptyCategoryPrompt'
 import { TodoCard } from './TodoCard'
 
@@ -32,7 +33,7 @@ function TodoCategorySection({
   const addAriaLabel = `在「${config.label}」新增任务`
 
   return (
-    <section className="space-y-3">
+    <section>
       <div className="flex items-center justify-between gap-3">
         <CategoryPill
           label={config.label}
@@ -50,30 +51,30 @@ function TodoCategorySection({
         )}
       </div>
 
-      {!isCollapsed && (
-        // 空态提示和卡片放在同一个容器里：auto-animate 会把「移除卡片」和「加入提示」
-        // 当作同一次增删，在同一个位置交叉淡入淡出 —— 两者同高，看着就是互相转化。
-        <ul ref={listRef} className="space-y-2.5">
-          {isEmpty ? (
-            <li>
-              <EmptyCategoryPrompt
-                placeholder={config.placeholder}
-                addAriaLabel={addAriaLabel}
-                onAdd={() => onAddTodo(config.key)}
-              />
-            </li>
-          ) : (
-            todos.map((todo) => (
-              <TodoCard
-                key={todo.id}
-                todo={todo}
-                onOpen={onOpenTodo}
-                onToggle={onToggleTodo}
-              />
-            ))
-          )}
-        </ul>
-      )}
+      {/*
+        空态提示和卡片放在同一个列表里：auto-animate 会把「移除卡片」和「加入提示」
+        当作同一次增删，在同一个位置交叉淡入淡出 —— 两者同高，看着就是互相转化。
+      */}
+      <CollapsibleList collapsed={isCollapsed} listRef={listRef}>
+        {isEmpty ? (
+          <li>
+            <EmptyCategoryPrompt
+              placeholder={config.placeholder}
+              addAriaLabel={addAriaLabel}
+              onAdd={() => onAddTodo(config.key)}
+            />
+          </li>
+        ) : (
+          todos.map((todo) => (
+            <TodoCard
+              key={todo.id}
+              todo={todo}
+              onOpen={onOpenTodo}
+              onToggle={onToggleTodo}
+            />
+          ))
+        )}
+      </CollapsibleList>
     </section>
   )
 }

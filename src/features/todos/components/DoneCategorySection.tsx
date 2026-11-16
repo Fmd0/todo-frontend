@@ -3,6 +3,7 @@ import type { Todo } from '@/types/todo'
 import { DONE_CATEGORY_LABEL, LIST_ANIMATION } from '../constants'
 import { useListAnimation } from '../useListAnimation'
 import { CategoryPill } from './CategoryPill'
+import { CollapsibleList } from './CollapsibleList'
 import { TodoCard } from './TodoCard'
 
 export interface DoneCategorySectionProps {
@@ -22,7 +23,7 @@ function DoneCategorySection({
   const listRef = useListAnimation<HTMLUListElement>(LIST_ANIMATION)
 
   return (
-    <section className="space-y-3">
+    <section>
       <CategoryPill
         label={DONE_CATEGORY_LABEL}
         count={todos.length}
@@ -31,18 +32,16 @@ function DoneCategorySection({
         onToggle={() => setCollapsed((value) => !value)}
       />
 
-      {!collapsed && (
-        <ul ref={listRef} className="space-y-2.5">
-          {todos.map((todo) => (
-            <TodoCard
-              key={todo.id}
-              todo={todo}
-              onOpen={onOpenTodo}
-              onToggle={onToggleTodo}
-            />
-          ))}
-        </ul>
-      )}
+      <CollapsibleList collapsed={collapsed} listRef={listRef}>
+        {todos.map((todo) => (
+          <TodoCard
+            key={todo.id}
+            todo={todo}
+            onOpen={onOpenTodo}
+            onToggle={onToggleTodo}
+          />
+        ))}
+      </CollapsibleList>
     </section>
   )
 }
