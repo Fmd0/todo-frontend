@@ -5,7 +5,7 @@ import AppLayout from './layouts/AppLayout'
 const HomePage = lazy(() => import('./pages/Home'))
 const CalendarPage = lazy(() => import('./pages/Calendar'))
 const FocusPage = lazy(() => import('./pages/Focus'))
-const StatsPage = lazy(() => import('./pages/Stats'))
+const LeaderboardPage = lazy(() => import('./pages/Leaderboard'))
 const NotFoundPage = lazy(() => import('./pages/NotFound'))
 
 export const router = createBrowserRouter([
@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'calendar', element: <CalendarPage /> },
       { path: 'focus', element: <FocusPage /> },
-      { path: 'stats', element: <StatsPage /> },
+      { path: 'leaderboard', element: <LeaderboardPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

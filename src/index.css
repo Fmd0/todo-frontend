@@ -51,6 +51,14 @@
   --pill-evening: #ede9fb;
   --pill-done: #ededed;
 
+  /* 排行榜前三名奖牌色 */
+  --rank-gold: #d9a441;
+  --rank-gold-soft: #fbf1d9;
+  --rank-silver: #a9adb8;
+  --rank-silver-soft: #eff0f3;
+  --rank-bronze: #b97a4b;
+  --rank-bronze-soft: #f8eadf;
+
   /* shadcn/ui 语义变量，供 src/components/ui 下的组件消费 */
   --background: var(--canvas);
   --foreground: var(--ink);
@@ -111,6 +119,13 @@
   --color-pill-afternoon: var(--pill-afternoon);
   --color-pill-evening: var(--pill-evening);
   --color-pill-done: var(--pill-done);
+
+  --color-rank-gold: var(--rank-gold);
+  --color-rank-gold-soft: var(--rank-gold-soft);
+  --color-rank-silver: var(--rank-silver);
+  --color-rank-silver-soft: var(--rank-silver-soft);
+  --color-rank-bronze: var(--rank-bronze);
+  --color-rank-bronze-soft: var(--rank-bronze-soft);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils'
 import {
   CalendarNavIcon,
   FocusNavIcon,
+  LeaderboardNavIcon,
   ListNavIcon,
-  StatsNavIcon,
   type NavIconProps,
 } from './nav-icons'
 
@@ -22,7 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/', label: '清单', icon: ListNavIcon },
   { to: '/calendar', label: '日历', icon: CalendarNavIcon },
   { to: '/focus', label: '专注', icon: FocusNavIcon },
-  { to: '/stats', label: '统计', icon: StatsNavIcon },
+  { to: '/leaderboard', label: '排行榜', icon: LeaderboardNavIcon },
 ]
 
 function BottomNav() {
