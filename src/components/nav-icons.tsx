@@ -1,7 +1,5 @@
 export interface NavIconProps {
   className?: string
-  /** 日历图标里显示的日号 */
-  day?: string
 }
 
 function ListNavIcon({ className }: NavIconProps) {
@@ -18,35 +16,6 @@ function ListNavIcon({ className }: NavIconProps) {
     >
       <rect x="4.5" y="4.5" width="23" height="23" rx="5.5" />
       <path d="M10.5 16.5l3.8 3.8 7.2-8" />
-    </svg>
-  )
-}
-
-function CalendarNavIcon({ className, day = '1' }: NavIconProps) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="4" y="6.5" width="24" height="21.5" rx="5.5" />
-      <path d="M4.5 12h23M10 3.5v5M22 3.5v5" />
-      <text
-        x="16"
-        y="23.2"
-        textAnchor="middle"
-        fill="currentColor"
-        stroke="none"
-        fontSize="10.5"
-        fontWeight="600"
-      >
-        {day}
-      </text>
     </svg>
   )
 }
@@ -69,6 +38,25 @@ function FocusNavIcon({ className }: NavIconProps) {
         strokeDasharray="50 12"
         transform="rotate(-82 16 16)"
       />
+    </svg>
+  )
+}
+
+function MallNavIcon({ className }: NavIconProps) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M7 11.5h18l-1.2 12.7a2.5 2.5 0 0 1-2.5 2.3H10.7a2.5 2.5 0 0 1-2.5-2.3L7 11.5Z" />
+      <path d="M11.5 13V8.8a4.5 4.5 0 0 1 9 0V13" />
+      <circle cx="16" cy="19" r="2.4" />
     </svg>
   )
 }
@@ -97,7 +85,7 @@ function LeaderboardNavIcon({ className }: NavIconProps) {
 
 export {
   ListNavIcon,
-  CalendarNavIcon,
   FocusNavIcon,
+  MallNavIcon,
   LeaderboardNavIcon,
 }

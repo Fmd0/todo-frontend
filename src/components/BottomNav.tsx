@@ -1,14 +1,13 @@
 import type { ComponentType } from 'react'
-import { NavLink, useSearchParams } from 'react-router'
+import { NavLink } from 'react-router'
 import { toast } from 'sonner'
 import { COMING_SOON_MESSAGE } from '@/lib/constants'
-import { formatDayNumber, fromDateKey, toDateKey } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
-  CalendarNavIcon,
   FocusNavIcon,
   LeaderboardNavIcon,
   ListNavIcon,
+  MallNavIcon,
   type NavIconProps,
 } from './nav-icons'
 
@@ -20,16 +19,12 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: '清单', icon: ListNavIcon },
-  { to: '/calendar', label: '日历', icon: CalendarNavIcon },
   { to: '/focus', label: '专注', icon: FocusNavIcon },
   { to: '/leaderboard', label: '排行榜', icon: LeaderboardNavIcon },
+  { to: '/mall', label: '积分商城', icon: MallNavIcon },
 ]
 
 function BottomNav() {
-  const [searchParams] = useSearchParams()
-  const selectedDateKey = searchParams.get('date') ?? toDateKey(new Date())
-  const day = formatDayNumber(fromDateKey(selectedDateKey))
-
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="flex w-full max-w-[390px] items-center gap-2">
@@ -49,7 +44,7 @@ function BottomNav() {
                 )
               }
             >
-              <item.icon day={day} className="size-7" />
+              <item.icon className="size-7" />
             </NavLink>
           ))}
         </nav>
