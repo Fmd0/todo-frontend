@@ -13,8 +13,11 @@ const FAILURE_KEYWORD = '失败'
  * - date 是系列起始日期；
  * - completedDates 记录每个 occurrence 的完成状态，避免重复任务互相影响。
  */
-interface TodoRecord extends Omit<Todo, 'occurrenceDate' | 'completed'> {
+interface TodoRecord
+  extends Omit<Todo, 'occurrenceDate' | 'completed' | 'focusedSeconds'> {
   completedDates: string[]
+  /** 按 occurrence 日期累计的已专注秒数 */
+  focusedSecondsByDate: Record<string, number>
 }
 
 let sequence = 0
@@ -36,6 +39,7 @@ function createSeedTodos(): TodoRecord[] {
       repeat: 'daily',
       date: today,
       completedDates: [],
+      focusedSecondsByDate: { [today]: 600 },
     },
     {
       id: 'seed-morning',
@@ -46,6 +50,7 @@ function createSeedTodos(): TodoRecord[] {
       repeat: 'daily',
       date: today,
       completedDates: [today],
+      focusedSecondsByDate: { [today]: 300 },
     },
   ]
 }
@@ -80,11 +85,12 @@ function assertRequiredFields(
 
 /** 把系列记录投影成某一天的实例 */
 function toOccurrence(record: TodoRecord, date: string): Todo {
-  const { completedDates, ...task } = record
+  const { completedDates, focusedSecondsByDate, ...task } = record
   return {
     ...task,
     occurrenceDate: date,
     completed: completedDates.includes(date),
+    focusedSeconds: focusedSecondsByDate[date] ?? 0,
   }
 }
 
@@ -112,6 +118,7 @@ export async function createTodo(draft: TodoDraft): Promise<Todo> {
     date: draft.date,
     notes: draft.notes,
     completedDates: [],
+    focusedSecondsByDate: {},
   }
   db = [...db, record]
   return toOccurrence(record, record.date)
@@ -133,25 +140,38 @@ export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
   return toOccurrence(updated, updated.date)
 }
 
-/** 只更新某一天的完成状态，不碰系列里其他日期 */
-export async function setTodoCompleted(
+/**
+ * 结算一次专注：把本次新增秒数累计到指定 occurrence。
+ * 只有计时自然结束时才传入 completed=true，避免暂停也被判定为完成。
+ */
+export async function settleTodoFocus(
   id: string,
   date: string,
+  elapsedSeconds: number,
   completed: boolean,
-): Promise<void> {
+): Promise<Todo> {
   await delay()
   const current = db.find((todo) => todo.id === id)
   if (!current) {
     throw new Error('任务不存在')
   }
 
+  const added = Math.max(0, Math.round(elapsedSeconds))
+  const focusedSecondsByDate = {
+    ...current.focusedSecondsByDate,
+    [date]: (current.focusedSecondsByDate[date] ?? 0) + added,
+  }
   const completedDates = completed
     ? Array.from(new Set([...current.completedDates, date]))
-    : current.completedDates.filter((item) => item !== date)
+    : current.completedDates
+  const updated: TodoRecord = {
+    ...current,
+    focusedSecondsByDate,
+    completedDates,
+  }
 
-  db = db.map((todo) =>
-    todo.id === id ? { ...todo, completedDates } : todo,
-  )
+  db = db.map((todo) => (todo.id === id ? updated : todo))
+  return toOccurrence(updated, date)
 }
 
 export async function deleteTodo(id: string): Promise<void> {

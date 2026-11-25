@@ -10,7 +10,7 @@ import {
   createTodo,
   deleteTodo,
   fetchTodos,
-  setTodoCompleted,
+  settleTodoFocus,
   updateTodo,
 } from '../lib/mock-api'
 import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
@@ -54,38 +54,29 @@ export function useUpdateTodo(): UseMutationResult<Todo, Error, UpdateTodoInput>
   })
 }
 
-export interface ToggleTodoInput {
+export interface SettleTodoFocusInput {
   id: string
   date: string
+  elapsedSeconds: number
   completed: boolean
 }
 
-/**
- * 勾选/取消勾选。先就地改写缓存让状态即时生效，失败或完成后 再以接口结果为准刷新。
- *
- * 任务在分类之间移动的淡入淡出交给列表容器上的 auto-animate（见 TodoCategorySection /
- * DoneCategorySection），这里只负责把数据改掉，组件不参与动画。
- */
-export function useToggleTodo(): UseMutationResult<
-  void,
+/** 专注暂停 / 结束后，把本次新增时长结算到任务 occurrence */
+export function useSettleTodoFocus(): UseMutationResult<
+  Todo,
   Error,
-  ToggleTodoInput
+  SettleTodoFocusInput
 > {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, date, completed }: ToggleTodoInput) =>
-      setTodoCompleted(id, date, completed),
-    onMutate: async ({ id, date, completed }: ToggleTodoInput) => {
-      // 先掐掉在飞的请求：上一轮 onSettled 触发的重取如果晚于这次点击返回，会用
-      // 旧数据盖掉这次乐观更新，卡片先回弹、约 600ms 后再自己改回去。
-      await queryClient.cancelQueries({ queryKey: todoQueryKeys.byDate(date) })
-
-      queryClient.setQueryData<Todo[]>(todoQueryKeys.byDate(date), (todos) =>
-        todos?.map((todo) => (todo.id === id ? { ...todo, completed } : todo)),
-      )
-    },
-    onError: () => invalidateTodos(queryClient),
-    onSettled: () => invalidateTodos(queryClient),
+    mutationFn: ({
+      id,
+      date,
+      elapsedSeconds,
+      completed,
+    }: SettleTodoFocusInput) =>
+      settleTodoFocus(id, date, elapsedSeconds, completed),
+    onSuccess: () => invalidateTodos(queryClient),
   })
 }
 

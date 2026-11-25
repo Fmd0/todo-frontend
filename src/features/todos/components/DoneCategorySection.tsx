@@ -9,17 +9,15 @@ import { TodoCard } from './TodoCard'
 export interface DoneCategorySectionProps {
   todos: Todo[]
   onOpenTodo: (todo: Todo) => void
-  onToggleTodo: (todo: Todo) => void
 }
 
 /** 完成分类，只展示已完成任务，不能直接往里新增 */
 function DoneCategorySection({
   todos,
   onOpenTodo,
-  onToggleTodo,
 }: DoneCategorySectionProps) {
   const [collapsed, setCollapsed] = useState(false)
-  // 取消勾选时任务从这里飞走，交给 auto-animate 做淡出
+  // 任务完成时从时间段分类移动到完成分类，交给 auto-animate 做淡入淡出
   const listRef = useListAnimation<HTMLUListElement>(LIST_ANIMATION)
 
   return (
@@ -34,12 +32,7 @@ function DoneCategorySection({
 
       <CollapsibleList collapsed={collapsed} listRef={listRef}>
         {todos.map((todo) => (
-          <TodoCard
-            key={todo.id}
-            todo={todo}
-            onOpen={onOpenTodo}
-            onToggle={onToggleTodo}
-          />
+          <TodoCard key={todo.id} todo={todo} onOpen={onOpenTodo} />
         ))}
       </CollapsibleList>
     </section>

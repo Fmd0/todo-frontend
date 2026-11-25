@@ -7,7 +7,7 @@ import { TodoCategorySection } from './TodoCategorySection'
 export interface TodoCategoryListProps {
   todos: Todo[]
   onOpenTodo: (todo: Todo) => void
-  onToggleTodo: (todo: Todo) => void
+  onStartFocus: (todo: Todo) => void
   onAddTodo: (timeType: TimeType) => void
 }
 
@@ -15,7 +15,7 @@ export interface TodoCategoryListProps {
 function TodoCategoryList({
   todos,
   onOpenTodo,
-  onToggleTodo,
+  onStartFocus,
   onAddTodo,
 }: TodoCategoryListProps) {
   const doneTodos = todos.filter((todo) => todo.completed)
@@ -33,18 +33,14 @@ function TodoCategoryList({
             (todo) => !todo.completed && todo.timeType === config.key,
           )}
           onOpenTodo={onOpenTodo}
-          onToggleTodo={onToggleTodo}
+          onStartFocus={onStartFocus}
           onAddTodo={onAddTodo}
         />
       ))}
 
       {/* 没有已完成任务时，整个分类不出现 */}
       {doneTodos.length > 0 && (
-        <DoneCategorySection
-          todos={doneTodos}
-          onOpenTodo={onOpenTodo}
-          onToggleTodo={onToggleTodo}
-        />
+        <DoneCategorySection todos={doneTodos} onOpenTodo={onOpenTodo} />
       )}
     </div>
   )

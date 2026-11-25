@@ -12,7 +12,7 @@ export interface TodoCategorySectionProps {
   config: TimeTypeConfig
   todos: Todo[]
   onOpenTodo: (todo: Todo) => void
-  onToggleTodo: (todo: Todo) => void
+  onStartFocus: (todo: Todo) => void
   onAddTodo: (timeType: TimeType) => void
 }
 
@@ -21,7 +21,7 @@ function TodoCategorySection({
   config,
   todos,
   onOpenTodo,
-  onToggleTodo,
+  onStartFocus,
   onAddTodo,
 }: TodoCategorySectionProps) {
   const [collapsed, setCollapsed] = useState(false)
@@ -70,7 +70,7 @@ function TodoCategorySection({
               key={todo.id}
               todo={todo}
               onOpen={onOpenTodo}
-              onToggle={onToggleTodo}
+              onStartFocus={onStartFocus}
             />
           ))
         )}

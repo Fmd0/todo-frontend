@@ -34,6 +34,8 @@ export interface Todo {
   notes?: string
   /** 当前 occurrenceDate 是否已完成 */
   completed: boolean
+  /** 当前 occurrenceDate 已累计的专注时间（秒） */
+  focusedSeconds: number
 }
 
 /** 新增/编辑弹窗提交的字段，除备注/图标外全部必填 */

@@ -99,12 +99,6 @@ export const REPEAT_TYPE_MAP: Record<RepeatType, RepeatTypeConfig> = {
 /** 完成分类的标题 */
 export const DONE_CATEGORY_LABEL = '完成'
 
-/**
- * 勾选完成后隔多久再报进度。礼花要先把视线拉到中下方，提示条紧跟着冒出来会打架，
- * 等第一波粒子散开后再出现，读起来是「庆祝 → 报进度」两个节拍。
- */
-export const COMPLETE_TOAST_DELAY_MS = 600
-
 /** 新增任务弹窗的默认值：时间「随时」、重复「否」（对齐设计稿） */
 export const DEFAULT_TIME_TYPE: TimeType = 'anytime'
 export const DEFAULT_REPEAT_TYPE: RepeatType = 'none'

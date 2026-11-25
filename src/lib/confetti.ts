@@ -12,7 +12,7 @@ interface ConfettiModule {
 
 let loader: Promise<ConfettiFn> | null = null
 
-/** 动态引入：礼花代码不进首屏包，第一次勾选时才拉，之后走模块缓存 */
+/** 动态引入：礼花代码不进首屏包，第一次完成任务时才拉，之后走模块缓存 */
 function loadConfetti(): Promise<ConfettiFn> {
   loader ??= import('canvas-confetti').then(
     (module) => (module as unknown as ConfettiModule).default,

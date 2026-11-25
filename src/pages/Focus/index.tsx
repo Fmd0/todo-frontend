@@ -1,32 +1,65 @@
-import { format } from 'date-fns'
 import { TimerReset } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { FocusRingInput } from '@/features/focus/components/FocusRingInput'
 import { FocusSessionVisual } from '@/features/focus/components/FocusSessionVisual'
-
-type FocusStatus = 'ready' | 'running' | 'paused'
+import { FocusTaskCard } from '@/features/focus/components/FocusTaskCard'
+import {
+  formatFocusClock,
+  formatFocusCountdown,
+} from '@/features/focus/focusFormat'
+import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
+import { useSettleTodoFocus } from '@/hooks/useTodos'
+import { celebrateTaskDone } from '@/lib/confetti'
+import type { FocusSettlement } from '@/types/focus'
 
 const DEFAULT_MINUTES = 15
 
-function formatCountdown(remainingMs: number): string {
-  const totalSeconds = Math.ceil(remainingMs / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-}
-
-function formatClock(timestamp: number | null): string {
-  return timestamp === null ? '--:--' : format(new Date(timestamp), 'HH:mm')
-}
-
-/** 专注模式：准备专注 / 专注中两种状态 */
+/** 专注模式：准备专注 / 专注中（含任务专注与自由专注） */
 function Focus() {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES)
-  const [status, setStatus] = useState<FocusStatus>('ready')
-  const [remainingMs, setRemainingMs] = useState(DEFAULT_MINUTES * 60_000)
-  const [totalMs, setTotalMs] = useState(DEFAULT_MINUTES * 60_000)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [endsAt, setEndsAt] = useState<number | null>(null)
+
+  const status = useFocusSessionStore((state) => state.status)
+  const task = useFocusSessionStore((state) => state.task)
+  const remainingMs = useFocusSessionStore((state) => state.remainingMs)
+  const totalMs = useFocusSessionStore((state) => state.totalMs)
+  const startedAt = useFocusSessionStore((state) => state.startedAt)
+  const endsAt = useFocusSessionStore((state) => state.endsAt)
+  const startFreeFocus = useFocusSessionStore((state) => state.startFreeFocus)
+  const updateRemaining = useFocusSessionStore((state) => state.updateRemaining)
+  const pause = useFocusSessionStore((state) => state.pause)
+  const resume = useFocusSessionStore((state) => state.resume)
+  const stop = useFocusSessionStore((state) => state.stop)
+  const complete = useFocusSessionStore((state) => state.complete)
+  const { mutate: settleTodoFocus } = useSettleTodoFocus()
+
+  const handleSettlement = useCallback(
+    (settlement: FocusSettlement | null) => {
+      if (!settlement) return
+      if (settlement.elapsedSeconds <= 0 && !settlement.complete) return
+
+      settleTodoFocus(
+        {
+          id: settlement.taskId,
+          date: settlement.occurrenceDate,
+          elapsedSeconds: settlement.elapsedSeconds,
+          completed: settlement.complete,
+        },
+        {
+          onSuccess: () => {
+            if (settlement.complete) {
+              toast.success(`任务「${settlement.taskTitle}」已完成`)
+              void celebrateTaskDone()
+            }
+          },
+          onError: () => {
+            toast.error('专注时间保存失败')
+          },
+        },
+      )
+    },
+    [settleTodoFocus],
+  )
 
   useEffect(() => {
     if (status !== 'running' || endsAt === null) return
@@ -34,9 +67,9 @@ function Focus() {
     let frame = 0
     function tick(): void {
       const left = Math.max(0, (endsAt ?? 0) - Date.now())
-      setRemainingMs(left)
+      updateRemaining(left)
       if (left === 0) {
-        setStatus('paused')
+        handleSettlement(complete())
         return
       }
       frame = window.requestAnimationFrame(tick)
@@ -44,51 +77,30 @@ function Focus() {
 
     tick()
     return () => window.cancelAnimationFrame(frame)
-  }, [endsAt, status])
+  }, [status, endsAt, updateRemaining, complete, handleSettlement])
 
-  const isActive = status !== 'ready'
+  const isActive = status !== 'idle'
   const progress =
     totalMs > 0
       ? Math.min(1, Math.max(0, (totalMs - remainingMs) / totalMs))
       : 0
 
   function handleStart(): void {
-    const durationMs = minutes * 60_000
-    const now = Date.now()
-    setStartedAt(now)
-    setEndsAt(now + durationMs)
-    setRemainingMs(durationMs)
-    setTotalMs(durationMs)
-    setStatus('running')
+    startFreeFocus(minutes)
   }
 
   function handleEnd(): void {
-    setStatus('ready')
-    setStartedAt(null)
-    setEndsAt(null)
-    setRemainingMs(minutes * 60_000)
-    setTotalMs(minutes * 60_000)
+    handleSettlement(stop())
   }
 
   function togglePause(): void {
     if (status === 'running') {
-      setRemainingMs(Math.max(0, (endsAt ?? Date.now()) - Date.now()))
-      setStatus('paused')
+      handleSettlement(pause())
       return
     }
     if (status === 'paused' && remainingMs > 0) {
-      setEndsAt(Date.now() + remainingMs)
-      setStatus('running')
+      resume()
     }
-  }
-
-  function addMinute(): void {
-    setTotalMs((current) => current + 60_000)
-    if (status === 'running') {
-      setEndsAt((current) => (current ?? Date.now()) + 60_000)
-      return
-    }
-    setRemainingMs((current) => current + 60_000)
   }
 
   return (
@@ -107,6 +119,14 @@ function Focus() {
       <h1 className="mt-[100px] text-[30px] leading-[1.2] font-bold tracking-tight text-ink-strong">
         专注模式
       </h1>
+
+      {isActive && (
+        <FocusTaskCard
+          task={task}
+          status={status}
+          remainingMs={remainingMs}
+        />
+      )}
 
       {!isActive ? (
         <>
@@ -131,29 +151,21 @@ function Focus() {
       ) : (
         <>
           <p className="mt-2 flex items-center gap-2 text-[16px] text-ink-muted">
-            <span>{formatClock(startedAt)}</span>
+            <span>{formatFocusClock(startedAt)}</span>
             <span aria-hidden="true">→</span>
-            <span>{formatClock(endsAt)}</span>
+            <span>{formatFocusClock(endsAt)}</span>
           </p>
 
-          <FocusSessionVisual progress={progress} className="mt-[44px]" />
+          <FocusSessionVisual progress={progress} className="mt-[34px]" />
 
           <time
             className="mt-[22px] font-display text-[44px] leading-none tracking-tight text-ink-strong tabular-nums"
-            aria-label={`剩余 ${formatCountdown(remainingMs)}`}
+            aria-label={`剩余 ${formatFocusCountdown(remainingMs)}`}
           >
-            {formatCountdown(remainingMs)}
+            {formatFocusCountdown(remainingMs)}
           </time>
 
-          <div className="mt-[24px] flex items-center gap-4">
-            <button
-              type="button"
-              onClick={addMinute}
-              className="text-[18px] font-semibold text-ink-strong"
-            >
-              +1分钟
-            </button>
-
+          <div className="mt-[24px] flex items-center justify-center">
             <button
               type="button"
               onClick={togglePause}
