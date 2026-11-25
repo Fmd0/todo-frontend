@@ -15,6 +15,10 @@ export interface AddTodoSheetProps {
   defaultTimeType: TimeType
   /** 任务的归属日期 */
   date: string
+  /** 只读详情，用于查看已完成任务 */
+  readOnly?: boolean
+  /** 从详情弹窗直接开始任务专注 */
+  onStartFocus?: (todo: Todo) => void
 }
 
 /** 新增 / 编辑任务弹窗：新增走简单信息，编辑直接进详细信息 */
@@ -23,6 +27,8 @@ function AddTodoSheet({
   todo,
   defaultTimeType,
   date,
+  readOnly = false,
+  onStartFocus,
 }: AddTodoSheetProps) {
   const closeForm = useTodoModalStore((state) => state.closeForm)
   const [detailOpen, setDetailOpen] = useState(false)
@@ -40,8 +46,10 @@ function AddTodoSheet({
       values={values}
       isPending={isPending}
       canSubmit={canSubmit}
+      readOnly={readOnly}
       onPatch={patch}
       onSubmit={submit}
+      onStartFocus={onStartFocus}
       // 编辑态是顶层入口，关闭直接收起表单；新增态回到下面的简单弹窗
       onClose={isEdit ? closeForm : () => setDetailOpen(false)}
     />
@@ -66,7 +74,7 @@ function AddTodoSheet({
           <Input
             value={values.title}
             aria-label="任务内容"
-            placeholder="仅此一项"
+            placeholder="请输入任务名称"
             onChange={(event) => patch({ title: event.target.value })}
             onKeyDown={(event) => {
               if (event.key === 'Enter') submit()
@@ -76,9 +84,7 @@ function AddTodoSheet({
 
           <TodoFormActions
             timeType={values.timeType}
-            repeat={values.repeat}
             onTimeTypeChange={(timeType) => patch({ timeType })}
-            onRepeatChange={(repeat) => patch({ repeat })}
             onOpenDetail={() => setDetailOpen(true)}
             isPending={isPending}
             canSubmit={canSubmit}

@@ -8,7 +8,6 @@ export interface FocusTaskInput {
   emoji?: string
   durationMinutes: number
   focusedSeconds: number
-  occurrenceDate: string
 }
 
 export interface FocusTask extends FocusTaskInput {
@@ -18,11 +17,16 @@ export interface FocusTask extends FocusTaskInput {
 /** 一次结算的产物，由调用方写入任务接口 */
 export interface FocusSettlement {
   taskId: string
-  occurrenceDate: string
   taskTitle: string
   elapsedSeconds: number
   /** 结算后任务累计已专注秒数 */
   focusedSeconds: number
   /** 是否因计时结束而需要把任务标记为完成 */
   complete: boolean
+}
+
+/** 任务完成弹窗需要展示的信息 */
+export interface CompletedTaskNotice {
+  title: string
+  focusedSeconds: number
 }

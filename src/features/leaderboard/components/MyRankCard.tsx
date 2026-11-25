@@ -19,7 +19,7 @@ function MyRankCard({ entry, previousEntry }: MyRankCardProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-12 shrink-0 place-items-center rounded-full bg-surface font-display text-[21px] leading-none text-ink-strong shadow-[0_4px_12px_-8px_rgba(24,20,40,0.35)]"
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-surface font-semibold text-[21px] leading-none text-ink-strong shadow-[0_4px_12px_-8px_rgba(24,20,40,0.35)]"
       >
         {entry.rank}
       </span>

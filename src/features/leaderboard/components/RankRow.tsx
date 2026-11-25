@@ -16,7 +16,7 @@ function RankRow({ entry }: RankRowProps) {
         entry.isCurrentUser && 'bg-focus-track/40',
       )}
     >
-      <span className="w-6 shrink-0 text-center font-display text-[17px] leading-none tabular-nums text-ink-muted">
+      <span className="w-6 shrink-0 text-center font-semibold text-[17px] leading-none tabular-nums text-ink-muted">
         {entry.rank}
       </span>
 

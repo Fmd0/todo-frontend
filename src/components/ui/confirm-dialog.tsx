@@ -1,32 +1,43 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { LoaderCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
 export interface ConfirmDialogProps {
   title: string
   description?: string
+  icon?: ReactNode
   cancelLabel?: string
   confirmLabel?: string
-  onCancel: () => void
+  isPending?: boolean
+  onCancel?: () => void
   onConfirm: () => void
 }
 
 /**
- * 通用二次确认：页面正中央的 modal。
+ * 通用确认 / 通知 modal：页面正中央。
  * 遮罩为半透明黑色，Content 铺满全屏以拦截 modal 以外的点击；
  * 打开有淡入 + 缩放动画，关闭不配置退场动画，因此会立即消失。
  */
 function ConfirmDialog({
   title,
   description,
+  icon,
   cancelLabel = '取消',
   confirmLabel = '确认',
+  isPending = false,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const hasCancel = Boolean(onCancel)
+
   return (
     <DialogPrimitive.Root
       open
       onOpenChange={(next) => {
-        if (!next) onCancel()
+        if (next || isPending) return
+        const close = onCancel ?? onConfirm
+        close()
       }}
     >
       <DialogPrimitive.Portal>
@@ -38,6 +49,12 @@ function ConfirmDialog({
               {title}
             </DialogPrimitive.Title>
 
+            {icon && (
+              <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-success/10 text-success">
+                {icon}
+              </div>
+            )}
+
             <h2 className="text-center text-[17px] leading-snug font-semibold text-ink-strong">
               {title}
             </h2>
@@ -48,18 +65,31 @@ function ConfirmDialog({
             )}
 
             <div className="mt-5 flex gap-2">
+              {onCancel && (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={onCancel}
+                  className="h-10 flex-1 rounded-full bg-secondary text-[14px] font-semibold text-ink transition-[filter] hover:enabled:brightness-[0.97] disabled:opacity-60"
+                >
+                  {cancelLabel}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onCancel}
-                className="h-10 flex-1 rounded-full bg-secondary text-[14px] font-semibold text-ink transition-[filter] hover:brightness-[0.97]"
-              >
-                {cancelLabel}
-              </button>
-              <button
-                type="button"
+                disabled={isPending}
                 onClick={onConfirm}
-                className="h-10 flex-1 rounded-full bg-ink-strong text-[14px] font-semibold text-surface transition-opacity hover:opacity-90"
+                className={cn(
+                  'flex h-10 items-center justify-center gap-1.5 rounded-full bg-ink-strong text-[14px] font-semibold text-surface transition-opacity hover:enabled:opacity-90 disabled:opacity-60',
+                  hasCancel ? 'flex-1' : 'w-full',
+                )}
               >
+                {isPending && (
+                  <LoaderCircle
+                    className="size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
                 {confirmLabel}
               </button>
             </div>

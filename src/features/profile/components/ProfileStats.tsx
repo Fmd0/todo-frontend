@@ -23,7 +23,7 @@ function ProfileStats({ redeemedCount }: ProfileStatsProps) {
           className="flex flex-col items-center gap-1 px-2 text-center"
         >
           <p className="flex items-baseline gap-0.5">
-            <span className="font-display text-[24px] leading-none text-ink-strong tabular-nums">
+            <span className="font-semibold text-[24px] leading-none text-ink-strong tabular-nums">
               {stat.value}
             </span>
             <span className="text-[10px] text-ink-muted">{stat.unit}</span>

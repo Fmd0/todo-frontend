@@ -16,6 +16,7 @@ export interface DetailSelectFieldProps<T extends string> {
   options: DetailSelectOption<T>[]
   triggerIcon: LucideIcon
   triggerClassName?: string
+  disabled?: boolean
   onChange: (value: T) => void
 }
 
@@ -26,6 +27,7 @@ function DetailSelectField<T extends string>({
   options,
   triggerIcon: TriggerIcon,
   triggerClassName,
+  disabled = false,
   onChange,
 }: DetailSelectFieldProps<T>) {
   const [open, setOpen] = useState(false)
@@ -37,8 +39,9 @@ function DetailSelectField<T extends string>({
         <button
           type="button"
           aria-label={ariaLabel}
+          disabled={disabled}
           className={cn(
-            'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[17px] text-ink',
+            'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[17px] text-ink disabled:opacity-60',
             triggerClassName,
           )}
         >

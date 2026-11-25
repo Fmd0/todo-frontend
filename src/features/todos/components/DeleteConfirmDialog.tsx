@@ -1,6 +1,5 @@
-import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useDeleteTodo } from '@/hooks/useTodos'
 import { TOAST_MESSAGES } from '@/lib/constants'
 import type { Todo } from '@/types/todo'
@@ -34,37 +33,17 @@ function DeleteConfirmDialog({ todo }: DeleteConfirmDialogProps) {
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(next) => {
-        if (!next && !isPending) closeDeleteConfirm()
+    <ConfirmDialog
+      title="删除任务"
+      description="你确定要删掉这个吗？"
+      cancelLabel="取消"
+      confirmLabel="删除"
+      isPending={isPending}
+      onCancel={() => {
+        if (!isPending) closeDeleteConfirm()
       }}
-    >
-      <DialogContent label="删除任务确认" className="p-0 pt-3 pb-2.5">
-        <p className="px-7 pb-3 text-[15px] leading-5 text-ink-muted">
-          你确定要删掉这个吗?
-        </p>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={closeDeleteConfirm}
-          className="h-[46px] w-full px-7 text-left text-[18px] text-ink-strong transition-colors hover:enabled:bg-secondary disabled:opacity-50"
-        >
-          否
-        </button>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleConfirm}
-          className="flex h-[46px] w-full items-center gap-2 px-7 text-left text-[18px] text-danger transition-colors hover:enabled:bg-danger/10 disabled:opacity-60"
-        >
-          {isPending && (
-            <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
-          )}
-          是，删除
-        </button>
-      </DialogContent>
-    </Dialog>
+      onConfirm={handleConfirm}
+    />
   )
 }
 

@@ -17,7 +17,7 @@ export interface SimpleSelectChipProps<T extends string> {
   onChange: (value: T) => void
 }
 
-/** 简单信息弹窗底部的时间 / 重复 chip，点开同样是统一 select 浮层 */
+/** 简单信息弹窗底部的时间 chip，点开同样是统一 select 浮层 */
 function SimpleSelectChip<T extends string>({
   icon: Icon,
   label,

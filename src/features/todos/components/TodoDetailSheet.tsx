@@ -1,13 +1,12 @@
-import { Check, LoaderCircle, Lock, Trash2, X } from 'lucide-react'
+import { Check, LoaderCircle, Lock, X } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { cn } from '@/lib/utils'
 import type { Todo } from '@/types/todo'
 import type { TodoFormPatch, TodoFormValues } from '../hooks/useTodoForm'
 import { TodoDeleteConfirm } from './TodoDeleteConfirm'
 import { TodoDetailFields } from './TodoDetailFields'
+import { TodoDetailFooter } from './TodoDetailFooter'
 
 export interface TodoDetailSheetProps {
   mode: 'create' | 'edit'
@@ -15,28 +14,44 @@ export interface TodoDetailSheetProps {
   values: TodoFormValues
   isPending: boolean
   canSubmit: boolean
+  readOnly?: boolean
   onPatch: (next: TodoFormPatch) => void
   onSubmit: () => void
+  /** 编辑态点击「开始任务」：走和任务行尾按钮相同的专注入口 */
+  onStartFocus?: (todo: Todo) => void
   /** 关闭详细信息：新增态回到简单弹窗，编辑态直接收起表单 */
   onClose: () => void
 }
 
-/** 详细信息弹窗：对齐设计稿的整屏抽屉，去掉警报、子任务和多余加号 */
+/** 详细信息弹窗：编辑 / 已完成任务的只读查看 */
 function TodoDetailSheet({
   mode,
   todo,
   values,
   isPending,
   canSubmit,
+  readOnly = false,
   onPatch,
   onSubmit,
+  onStartFocus,
   onClose,
 }: TodoDetailSheetProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const isEdit = mode === 'edit' && todo !== null
-  const showTrash = isEdit && !confirmingDelete
-  const title = isEdit ? '编辑任务' : '新增任务'
+  const isReadOnly = isEdit && readOnly
+  const showTrash = isEdit && !isReadOnly && !confirmingDelete
+  const title = isReadOnly ? '任务详情' : isEdit ? '编辑任务' : '新增任务'
+  const sheetLabel = isReadOnly ? '任务详情' : `${title}详细信息`
   const emoji = todo?.emoji ?? '🌅'
+  const footerLabel = isEdit ? '开始任务' : '创建任务'
+
+  function handleFooterAction(): void {
+    if (isEdit && onStartFocus) {
+      onStartFocus(todo)
+      return
+    }
+    onSubmit()
+  }
 
   return (
     <Sheet
@@ -45,7 +60,7 @@ function TodoDetailSheet({
         if (!next && !isPending) onClose()
       }}
     >
-      <SheetContent variant="full" label={`${title}详细信息`}>
+      <SheetContent variant="full" label={sheetLabel}>
         <header className="flex shrink-0 items-center justify-between px-5 pt-4 pb-[26px]">
           <button
             type="button"
@@ -61,22 +76,26 @@ function TodoDetailSheet({
             {title}
           </h2>
 
-          <button
-            type="button"
-            aria-label={isEdit ? '保存任务' : '创建任务'}
-            disabled={!canSubmit}
-            onClick={onSubmit}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-ink-strong text-surface transition-colors hover:bg-ink disabled:bg-line disabled:text-white"
-          >
-            {isPending ? (
-              <LoaderCircle
-                className="size-5 animate-spin"
-                aria-hidden="true"
-              />
-            ) : (
-              <Check className="size-6" strokeWidth={2.6} aria-hidden="true" />
-            )}
-          </button>
+          {isReadOnly ? (
+            <span aria-hidden="true" className="size-11 shrink-0" />
+          ) : (
+            <button
+              type="button"
+              aria-label={isEdit ? '保存任务' : '创建任务'}
+              disabled={!canSubmit}
+              onClick={onSubmit}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-ink-strong text-surface transition-colors hover:bg-ink disabled:bg-line disabled:text-white"
+            >
+              {isPending ? (
+                <LoaderCircle
+                  className="size-5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Check className="size-6" strokeWidth={2.6} aria-hidden="true" />
+              )}
+            </button>
+          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
@@ -84,10 +103,15 @@ function TodoDetailSheet({
             <Input
               value={values.title}
               aria-label="任务名称"
-              placeholder="输入任务名称"
-              onChange={(event) => onPatch({ title: event.target.value })}
+              readOnly={isReadOnly}
+              placeholder="请输入任务名称"
+              onChange={
+                isReadOnly
+                  ? undefined
+                  : (event) => onPatch({ title: event.target.value })
+              }
               onKeyDown={(event) => {
-                if (event.key === 'Enter') onSubmit()
+                if (!isReadOnly && event.key === 'Enter') onSubmit()
               }}
               className="h-full text-[18px]"
             />
@@ -105,11 +129,10 @@ function TodoDetailSheet({
 
           <TodoDetailFields
             timeType={values.timeType}
-            repeat={values.repeat}
             durationMinutes={values.durationMinutes}
             date={values.date}
+            readOnly={isReadOnly}
             onTimeTypeChange={(timeType) => onPatch({ timeType })}
-            onRepeatChange={(repeat) => onPatch({ repeat })}
             onDurationChange={(durationMinutes) => onPatch({ durationMinutes })}
             onDateChange={(date) => onPatch({ date })}
           />
@@ -117,45 +140,26 @@ function TodoDetailSheet({
           <textarea
             value={values.notes}
             aria-label="任务备注"
-            placeholder="在此输入笔记........"
-            onChange={(event) => onPatch({ notes: event.target.value })}
+            readOnly={isReadOnly}
+            placeholder={isReadOnly ? '暂无备注' : '在此输入笔记........'}
+            onChange={
+              isReadOnly
+                ? undefined
+                : (event) => onPatch({ notes: event.target.value })
+            }
             className="mt-3 h-[100px] w-full resize-none rounded-[28px] bg-surface p-4 text-[17px] leading-relaxed text-ink outline-none placeholder:text-ink-placeholder"
           />
         </div>
 
-        <footer
-          className={cn(
-            'flex shrink-0 items-center px-6 pt-4 pb-7',
-            showTrash ? 'justify-between' : 'justify-end',
-          )}
-        >
-          {showTrash && (
-            <button
-              type="button"
-              aria-label="删除任务"
-              disabled={isPending}
-              onClick={() => setConfirmingDelete(true)}
-              className="grid size-12 place-items-center rounded-full border border-line bg-surface/70 text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
-            >
-              <Trash2 className="size-5" aria-hidden="true" />
-            </button>
-          )}
-
-          <Button
-            onClick={onSubmit}
-            disabled={!canSubmit}
-            className="h-12 bg-surface px-4 text-[17px] font-medium text-ink-strong shadow-[0_1px_2px_rgba(24,20,40,0.06)] hover:bg-surface/80 disabled:opacity-60"
-          >
-            {isPending ? (
-              <LoaderCircle
-                className="size-5 animate-spin"
-                aria-hidden="true"
-              />
-            ) : (
-              '开始任务'
-            )}
-          </Button>
-        </footer>
+        <TodoDetailFooter
+          readOnly={isReadOnly}
+          showTrash={showTrash}
+          isPending={isPending}
+          canSubmit={canSubmit}
+          label={footerLabel}
+          onDelete={() => setConfirmingDelete(true)}
+          onAction={handleFooterAction}
+        />
 
         {confirmingDelete && todo && (
           <TodoDeleteConfirm

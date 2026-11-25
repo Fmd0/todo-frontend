@@ -9,6 +9,8 @@ export interface FormSheetState {
   todo: Todo | null
   /** 新增模式下预选的时间分类 */
   defaultTimeType: TimeType
+  /** 已完成任务打开时只读 */
+  readOnly?: boolean
 }
 
 interface TodoModalState {
@@ -22,6 +24,7 @@ interface TodoModalState {
   closeActions: () => void
   openCreateForm: (defaultTimeType: TimeType) => void
   openEditForm: (todo: Todo) => void
+  openReadOnlyForm: (todo: Todo) => void
   closeForm: () => void
   openDeleteConfirm: (todo: Todo) => void
   closeDeleteConfirm: () => void
@@ -39,6 +42,15 @@ export const useTodoModalStore = create<TodoModalState>((set) => ({
     set({ formSheet: { mode: 'create', todo: null, defaultTimeType } }),
   openEditForm: (todo) =>
     set({ formSheet: { mode: 'edit', todo, defaultTimeType: todo.timeType } }),
+  openReadOnlyForm: (todo) =>
+    set({
+      formSheet: {
+        mode: 'edit',
+        todo,
+        defaultTimeType: todo.timeType,
+        readOnly: true,
+      },
+    }),
   closeForm: () => set({ formSheet: null }),
 
   openDeleteConfirm: (todo) => set({ deleteTarget: todo }),

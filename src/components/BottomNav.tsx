@@ -60,7 +60,6 @@ function BottomNav() {
       settleTodoFocus(
         {
           id: settlement.taskId,
-          date: settlement.occurrenceDate,
           elapsedSeconds: settlement.elapsedSeconds,
           completed: settlement.complete,
         },
@@ -109,7 +108,8 @@ function BottomNav() {
             onClick={(event) => handleNavClick(event, '/profile')}
             className={({ isActive }) =>
               cn(
-                'mascot-gradient pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95',
+                'pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95',
+                avatar.toneClass,
                 isActive &&
                   'ring-2 ring-brand/50 ring-offset-2 ring-offset-canvas',
               )

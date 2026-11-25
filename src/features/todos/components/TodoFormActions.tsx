@@ -1,19 +1,12 @@
-import { Clock, LoaderCircle, MoreHorizontal, Repeat } from 'lucide-react'
+import { Clock, LoaderCircle, MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { RepeatType, TimeType } from '@/types/todo'
-import {
-  REPEAT_TYPE_CONFIG,
-  REPEAT_TYPE_MAP,
-  TIME_TYPE_CONFIG,
-  TIME_TYPE_MAP,
-} from '../constants'
+import type { TimeType } from '@/types/todo'
+import { TIME_TYPE_CONFIG, TIME_TYPE_MAP } from '../constants'
 import { SimpleSelectChip } from './SimpleSelectChip'
 
 export interface TodoFormActionsProps {
   timeType: TimeType
-  repeat: RepeatType
   onTimeTypeChange: (timeType: TimeType) => void
-  onRepeatChange: (repeat: RepeatType) => void
   /** 打开详细信息弹窗 */
   onOpenDetail: () => void
   isPending: boolean
@@ -22,12 +15,10 @@ export interface TodoFormActionsProps {
   onSubmit: () => void
 }
 
-/** 表单底部操作条：时间 / 重复 chip、更多、确定按钮 */
+/** 表单底部操作条：时间 chip、更多、确定按钮 */
 function TodoFormActions({
   timeType,
-  repeat,
   onTimeTypeChange,
-  onRepeatChange,
   onOpenDetail,
   isPending,
   canSubmit,
@@ -47,17 +38,6 @@ function TodoFormActions({
             label: item.label,
           }))}
           onChange={onTimeTypeChange}
-        />
-        <SimpleSelectChip
-          icon={Repeat}
-          label={REPEAT_TYPE_MAP[repeat].label}
-          ariaLabel="选择重复方式"
-          value={repeat}
-          options={REPEAT_TYPE_CONFIG.map((item) => ({
-            key: item.key,
-            label: item.label,
-          }))}
-          onChange={onRepeatChange}
         />
         <button
           type="button"

@@ -8,11 +8,12 @@ import { MonthCalendar } from './MonthCalendar'
 export interface DateFieldProps {
   /** 任务日期，格式 yyyy-MM-dd */
   date: string
+  disabled?: boolean
   onSelect: (date: string) => void
 }
 
 /** 日期：复用月历组件，套上统一的 select 浮层 */
-function DateField({ date, onSelect }: DateFieldProps) {
+function DateField({ date, disabled = false, onSelect }: DateFieldProps) {
   const [open, setOpen] = useState(false)
   const selectedDate = fromDateKey(date)
 
@@ -22,7 +23,8 @@ function DateField({ date, onSelect }: DateFieldProps) {
         <button
           type="button"
           aria-label="选择任务日期"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[17px] text-ink"
+          disabled={disabled}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[17px] text-ink disabled:opacity-60"
         >
           <Calendar className="size-[18px]" aria-hidden="true" />
           <span className="whitespace-nowrap tabular-nums">

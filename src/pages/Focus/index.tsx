@@ -1,23 +1,23 @@
 import { TimerReset } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { toast } from 'sonner'
+import { useEffect, useState } from 'react'
 import { FocusRingInput } from '@/features/focus/components/FocusRingInput'
 import { FocusSessionVisual } from '@/features/focus/components/FocusSessionVisual'
 import { FocusTaskCard } from '@/features/focus/components/FocusTaskCard'
+import { TaskCompleteDialog } from '@/features/focus/components/TaskCompleteDialog'
 import {
   formatFocusClock,
   formatFocusCountdown,
 } from '@/features/focus/focusFormat'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
-import { useSettleTodoFocus } from '@/hooks/useTodos'
-import { celebrateTaskDone } from '@/lib/confetti'
-import type { FocusSettlement } from '@/types/focus'
+import { useFocusSettlement } from '@/features/focus/useFocusSettlement'
 
 const DEFAULT_MINUTES = 15
 
 /** 专注模式：准备专注 / 专注中（含任务专注与自由专注） */
 function Focus() {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES)
+  const { completedTask, handleSettlement, clearCompletedTask } =
+    useFocusSettlement()
 
   const status = useFocusSessionStore((state) => state.status)
   const task = useFocusSessionStore((state) => state.task)
@@ -31,35 +31,6 @@ function Focus() {
   const resume = useFocusSessionStore((state) => state.resume)
   const stop = useFocusSessionStore((state) => state.stop)
   const complete = useFocusSessionStore((state) => state.complete)
-  const { mutate: settleTodoFocus } = useSettleTodoFocus()
-
-  const handleSettlement = useCallback(
-    (settlement: FocusSettlement | null) => {
-      if (!settlement) return
-      if (settlement.elapsedSeconds <= 0 && !settlement.complete) return
-
-      settleTodoFocus(
-        {
-          id: settlement.taskId,
-          date: settlement.occurrenceDate,
-          elapsedSeconds: settlement.elapsedSeconds,
-          completed: settlement.complete,
-        },
-        {
-          onSuccess: () => {
-            if (settlement.complete) {
-              toast.success(`任务「${settlement.taskTitle}」已完成`)
-              void celebrateTaskDone()
-            }
-          },
-          onError: () => {
-            toast.error('专注时间保存失败')
-          },
-        },
-      )
-    },
-    [settleTodoFocus],
-  )
 
   useEffect(() => {
     if (status !== 'running' || endsAt === null) return
@@ -69,7 +40,12 @@ function Focus() {
       const left = Math.max(0, (endsAt ?? 0) - Date.now())
       updateRemaining(left)
       if (left === 0) {
-        handleSettlement(complete())
+        const settlement = complete()
+        if (settlement) {
+          handleSettlement(settlement)
+        } else {
+          stop()
+        }
         return
       }
       frame = window.requestAnimationFrame(tick)
@@ -77,7 +53,7 @@ function Focus() {
 
     tick()
     return () => window.cancelAnimationFrame(frame)
-  }, [status, endsAt, updateRemaining, complete, handleSettlement])
+  }, [status, endsAt, updateRemaining, complete, handleSettlement, stop])
 
   const isActive = status !== 'idle'
   const progress =
@@ -159,7 +135,7 @@ function Focus() {
           <FocusSessionVisual progress={progress} className="mt-[34px]" />
 
           <time
-            className="mt-[22px] font-display text-[44px] leading-none tracking-tight text-ink-strong tabular-nums"
+            className="mt-[22px] text-[44px] leading-none font-semibold tracking-tight text-ink-strong tabular-nums"
             aria-label={`剩余 ${formatFocusCountdown(remainingMs)}`}
           >
             {formatFocusCountdown(remainingMs)}
@@ -187,6 +163,10 @@ function Focus() {
             </button>
           </div>
         </>
+      )}
+
+      {completedTask && (
+        <TaskCompleteDialog task={completedTask} onClose={clearCompletedTask} />
       )}
     </div>
   )

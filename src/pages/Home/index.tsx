@@ -32,6 +32,8 @@ function Home() {
   const deleteTarget = useTodoModalStore((state) => state.deleteTarget)
   const openActions = useTodoModalStore((state) => state.openActions)
   const openCreateForm = useTodoModalStore((state) => state.openCreateForm)
+  const openReadOnlyForm = useTodoModalStore((state) => state.openReadOnlyForm)
+  const closeForm = useTodoModalStore((state) => state.closeForm)
 
   function handleSelectDate(date: Date): void {
     setSearchParams({ date: toDateKey(date) })
@@ -39,6 +41,14 @@ function Home() {
 
   function handleAddTodo(timeType: TimeType): void {
     openCreateForm(timeType)
+  }
+
+  function handleOpenTodo(todo: Todo): void {
+    if (todo.completed) {
+      openReadOnlyForm(todo)
+      return
+    }
+    openActions(todo)
   }
 
   function handleConfirmStartFocus(): void {
@@ -50,9 +60,9 @@ function Home() {
       emoji: focusTodo.emoji,
       durationMinutes: focusTodo.durationMinutes,
       focusedSeconds: focusTodo.focusedSeconds,
-      occurrenceDate: focusTodo.occurrenceDate,
     })
     setFocusTodo(null)
+    closeForm()
     navigate('/focus')
   }
 
@@ -77,7 +87,7 @@ function Home() {
       ) : (
         <TodoCategoryList
           todos={todosQuery.data}
-          onOpenTodo={openActions}
+          onOpenTodo={handleOpenTodo}
           onStartFocus={setFocusTodo}
           onAddTodo={handleAddTodo}
         />
@@ -91,6 +101,8 @@ function Home() {
           todo={formSheet.todo}
           defaultTimeType={formSheet.defaultTimeType}
           date={selectedDateKey}
+          readOnly={formSheet.readOnly}
+          onStartFocus={setFocusTodo}
         />
       )}
 

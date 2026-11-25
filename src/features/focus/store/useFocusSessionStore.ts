@@ -53,7 +53,6 @@ function settleRunning(
     },
     settlement: {
       taskId: task.id,
-      occurrenceDate: task.occurrenceDate,
       taskTitle: task.title,
       elapsedSeconds,
       focusedSeconds,

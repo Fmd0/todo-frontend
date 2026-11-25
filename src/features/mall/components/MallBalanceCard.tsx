@@ -22,7 +22,7 @@ function MallBalanceCard({ profile }: MallBalanceCardProps) {
         <div className="min-w-0">
           <p className="text-[12px] font-medium text-ink-muted">我的积分</p>
           <p className="mt-1 flex items-baseline gap-1">
-            <span className="font-display text-[36px] leading-none tracking-tight text-ink-strong tabular-nums">
+            <span className="font-semibold text-[36px] leading-none tracking-tight text-ink-strong tabular-nums">
               {profile.points.toLocaleString('zh-CN')}
             </span>
             <span className="text-[12px] font-medium text-ink-muted">积分</span>

@@ -14,11 +14,12 @@ function clamp(value: number, min: number, max: number): number {
 
 export interface DurationFieldProps {
   value: number
+  disabled?: boolean
   onChange: (value: number) => void
 }
 
 /** 时长：两个原生数字输入框，分别接收小时和分钟，确定后写回并关闭 */
-function DurationField({ value, onChange }: DurationFieldProps) {
+function DurationField({ value, disabled = false, onChange }: DurationFieldProps) {
   const [open, setOpen] = useState(false)
   const [hoursText, setHoursText] = useState('')
   const [minutesText, setMinutesText] = useState('')
@@ -50,7 +51,8 @@ function DurationField({ value, onChange }: DurationFieldProps) {
         <button
           type="button"
           aria-label="选择任务时长"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[17px] text-ink"
+          disabled={disabled}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sheet-surface px-3.5 text-[17px] text-ink disabled:opacity-60"
         >
           <Clock className="size-[18px]" aria-hidden="true" />
           <span className="whitespace-nowrap tabular-nums">

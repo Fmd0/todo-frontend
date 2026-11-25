@@ -8,7 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { AutoAnimateOptions } from '@formkit/auto-animate'
-import type { RepeatType, TimeType } from '@/types/todo.ts'
+import type { TimeType } from '@/types/todo.ts'
 
 /**
  * 任务在分类之间移动时的动画参数，缓存与入场的节奏和弹窗保持一致。
@@ -68,40 +68,11 @@ export const TIME_TYPE_MAP: Record<TimeType, TimeTypeConfig> = {
   evening: TIME_TYPE_CONFIG[3],
 }
 
-export interface RepeatTypeConfig {
-  key: RepeatType
-  /** 简单信息弹窗里的短标签 */
-  label: string
-  /** 详细信息弹窗里的完整标签 */
-  detailLabel: string
-}
-
-export const REPEAT_TYPE_CONFIG: RepeatTypeConfig[] = [
-  { key: 'daily', label: '每天', detailLabel: '每日' },
-  { key: 'weekday', label: '工作日', detailLabel: '工作日' },
-  { key: 'weekly', label: '每周', detailLabel: '每周' },
-  { key: 'weekend', label: '周末', detailLabel: '周末' },
-  { key: 'monthly', label: '每月', detailLabel: '每月' },
-  { key: 'yearly', label: '每年', detailLabel: '每年' },
-  { key: 'none', label: '否', detailLabel: '无重复' },
-]
-
-export const REPEAT_TYPE_MAP: Record<RepeatType, RepeatTypeConfig> = {
-  daily: REPEAT_TYPE_CONFIG[0],
-  weekday: REPEAT_TYPE_CONFIG[1],
-  weekly: REPEAT_TYPE_CONFIG[2],
-  weekend: REPEAT_TYPE_CONFIG[3],
-  monthly: REPEAT_TYPE_CONFIG[4],
-  yearly: REPEAT_TYPE_CONFIG[5],
-  none: REPEAT_TYPE_CONFIG[6],
-}
-
 /** 完成分类的标题 */
 export const DONE_CATEGORY_LABEL = '完成'
 
-/** 新增任务弹窗的默认值：时间「随时」、重复「否」（对齐设计稿） */
+/** 新增任务弹窗的默认时间分类 */
 export const DEFAULT_TIME_TYPE: TimeType = 'anytime'
-export const DEFAULT_REPEAT_TYPE: RepeatType = 'none'
 
 /** 详细信息弹窗的默认时长，对齐设计稿的「5分钟」 */
 export const DEFAULT_DURATION_MINUTES = 5

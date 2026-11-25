@@ -1,24 +1,11 @@
 import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
 import { toDateKey } from './format'
-import { occursOn } from './recurrence'
 
 /** 模拟网络延迟（毫秒） */
 const LATENCY_MS = 600
 
 /** 标题包含该关键词时接口必定失败，用于演示失败提示 */
 const FAILURE_KEYWORD = '失败'
-
-/**
- * 数据库里存的是任务系列本身：
- * - date 是系列起始日期；
- * - completedDates 记录每个 occurrence 的完成状态，避免重复任务互相影响。
- */
-interface TodoRecord
-  extends Omit<Todo, 'occurrenceDate' | 'completed' | 'focusedSeconds'> {
-  completedDates: string[]
-  /** 按 occurrence 日期累计的已专注秒数 */
-  focusedSecondsByDate: Record<string, number>
-}
 
 let sequence = 0
 
@@ -28,7 +15,7 @@ function nextId(): string {
 }
 
 /** 首屏种子数据，对齐设计稿：下午 1 项、完成 1 项、其余分类为空 */
-function createSeedTodos(): TodoRecord[] {
+function createSeedTodos(): Todo[] {
   const today = toDateKey(new Date())
   return [
     {
@@ -36,10 +23,9 @@ function createSeedTodos(): TodoRecord[] {
       title: '1',
       durationMinutes: 30,
       timeType: 'afternoon',
-      repeat: 'daily',
       date: today,
-      completedDates: [],
-      focusedSecondsByDate: { [today]: 600 },
+      completed: false,
+      focusedSeconds: 600,
     },
     {
       id: 'seed-morning',
@@ -47,15 +33,14 @@ function createSeedTodos(): TodoRecord[] {
       durationMinutes: 5,
       emoji: '🌅',
       timeType: 'morning',
-      repeat: 'daily',
       date: today,
-      completedDates: [today],
-      focusedSecondsByDate: { [today]: 300 },
+      completed: true,
+      focusedSeconds: 300,
     },
   ]
 }
 
-let db: TodoRecord[] = createSeedTodos()
+let db: Todo[] = createSeedTodos()
 
 function delay(): Promise<void> {
   return new Promise((resolve) => {
@@ -70,12 +55,9 @@ function isForcedFailure(title: string | undefined): boolean {
 
 /** 必填字段兜底：标题 / 日期 / 时长不合法时不写库 */
 function assertRequiredFields(
-  task: Pick<
-    TodoDraft,
-    'title' | 'date' | 'durationMinutes' | 'timeType' | 'repeat'
-  >,
+  task: Pick<TodoDraft, 'title' | 'date' | 'durationMinutes' | 'timeType'>,
 ): void {
-  if (!task.title.trim() || !task.date || !task.timeType || !task.repeat) {
+  if (!task.title.trim() || !task.date || !task.timeType) {
     throw new Error('任务信息不完整')
   }
   if (!Number.isFinite(task.durationMinutes) || task.durationMinutes <= 0) {
@@ -83,22 +65,9 @@ function assertRequiredFields(
   }
 }
 
-/** 把系列记录投影成某一天的实例 */
-function toOccurrence(record: TodoRecord, date: string): Todo {
-  const { completedDates, focusedSecondsByDate, ...task } = record
-  return {
-    ...task,
-    occurrenceDate: date,
-    completed: completedDates.includes(date),
-    focusedSeconds: focusedSecondsByDate[date] ?? 0,
-  }
-}
-
 export async function fetchTodos(date: string): Promise<Todo[]> {
   await delay()
-  return db
-    .filter((record) => occursOn(record, date))
-    .map((record) => toOccurrence(record, date))
+  return db.filter((todo) => todo.date === date).map((todo) => ({ ...todo }))
 }
 
 export async function createTodo(draft: TodoDraft): Promise<Todo> {
@@ -108,20 +77,14 @@ export async function createTodo(draft: TodoDraft): Promise<Todo> {
   }
   assertRequiredFields(draft)
 
-  const record: TodoRecord = {
+  const record: Todo = {
     id: nextId(),
-    title: draft.title,
-    durationMinutes: draft.durationMinutes,
-    emoji: draft.emoji,
-    timeType: draft.timeType,
-    repeat: draft.repeat,
-    date: draft.date,
-    notes: draft.notes,
-    completedDates: [],
-    focusedSecondsByDate: {},
+    ...draft,
+    completed: false,
+    focusedSeconds: 0,
   }
   db = [...db, record]
-  return toOccurrence(record, record.date)
+  return { ...record }
 }
 
 export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
@@ -134,19 +97,15 @@ export async function updateTodo(id: string, patch: TodoPatch): Promise<Todo> {
     throw new Error('保存失败')
   }
 
-  const updated: TodoRecord = { ...current, ...patch }
+  const updated: Todo = { ...current, ...patch }
   assertRequiredFields(updated)
   db = db.map((todo) => (todo.id === id ? updated : todo))
-  return toOccurrence(updated, updated.date)
+  return { ...updated }
 }
 
-/**
- * 结算一次专注：把本次新增秒数累计到指定 occurrence。
- * 只有计时自然结束时才传入 completed=true，避免暂停也被判定为完成。
- */
+/** 结算一次专注：累计专注秒数，计时结束时同时标记完成 */
 export async function settleTodoFocus(
   id: string,
-  date: string,
   elapsedSeconds: number,
   completed: boolean,
 ): Promise<Todo> {
@@ -156,22 +115,14 @@ export async function settleTodoFocus(
     throw new Error('任务不存在')
   }
 
-  const added = Math.max(0, Math.round(elapsedSeconds))
-  const focusedSecondsByDate = {
-    ...current.focusedSecondsByDate,
-    [date]: (current.focusedSecondsByDate[date] ?? 0) + added,
-  }
-  const completedDates = completed
-    ? Array.from(new Set([...current.completedDates, date]))
-    : current.completedDates
-  const updated: TodoRecord = {
+  const updated: Todo = {
     ...current,
-    focusedSecondsByDate,
-    completedDates,
+    focusedSeconds:
+      current.focusedSeconds + Math.max(0, Math.round(elapsedSeconds)),
+    completed: completed || current.completed,
   }
-
   db = db.map((todo) => (todo.id === id ? updated : todo))
-  return toOccurrence(updated, date)
+  return { ...updated }
 }
 
 export async function deleteTodo(id: string): Promise<void> {

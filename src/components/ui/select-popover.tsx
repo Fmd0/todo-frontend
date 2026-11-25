@@ -32,7 +32,7 @@ function BubbleTail() {
 
 /**
  * 表单 select 的统一浮层：白底、1px 细边、32px 圆角、统一阴影和居中尾巴。
- * 时长 / 重复 / 具体时段 / 日期都从这里出生，保证 border 与 padding 一致。
+ * 时长 / 具体时段 / 日期都从这里出生，保证 border 与 padding 一致。
  */
 function SelectPopoverContent({
   className,

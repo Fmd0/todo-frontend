@@ -2,17 +2,13 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useCreateTodo, useUpdateTodo } from '@/hooks/useTodos'
 import { TOAST_MESSAGES } from '@/lib/constants'
-import type { RepeatType, TimeType, Todo, TodoDraft } from '@/types/todo'
-import {
-  DEFAULT_DURATION_MINUTES,
-  DEFAULT_REPEAT_TYPE,
-} from '../constants'
+import type { TimeType, Todo, TodoDraft } from '@/types/todo'
+import { DEFAULT_DURATION_MINUTES } from '../constants'
 import { useTodoModalStore } from '../store/useTodoModalStore'
 
 export interface TodoFormValues {
   title: string
   timeType: TimeType
-  repeat: RepeatType
   durationMinutes: number
   notes: string
   /** 任务归属日期，格式 yyyy-MM-dd */
@@ -48,7 +44,6 @@ export function useTodoForm({
   const [values, setValues] = useState<TodoFormValues>(() => ({
     title: todo?.title ?? '',
     timeType: todo?.timeType ?? defaultTimeType,
-    repeat: todo?.repeat ?? DEFAULT_REPEAT_TYPE,
     durationMinutes: todo?.durationMinutes ?? DEFAULT_DURATION_MINUTES,
     notes: todo?.notes ?? '',
     date: todo?.date ?? date,
@@ -75,7 +70,6 @@ export function useTodoForm({
     const draft: TodoDraft = {
       title,
       timeType: values.timeType,
-      repeat: values.repeat,
       durationMinutes: values.durationMinutes,
       notes: values.notes.trim() || undefined,
       date: values.date,

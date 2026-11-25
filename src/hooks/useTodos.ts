@@ -56,12 +56,11 @@ export function useUpdateTodo(): UseMutationResult<Todo, Error, UpdateTodoInput>
 
 export interface SettleTodoFocusInput {
   id: string
-  date: string
   elapsedSeconds: number
   completed: boolean
 }
 
-/** 专注暂停 / 结束后，把本次新增时长结算到任务 occurrence */
+/** 专注暂停 / 结束后，把本次新增时长结算到任务 */
 export function useSettleTodoFocus(): UseMutationResult<
   Todo,
   Error,
@@ -69,13 +68,8 @@ export function useSettleTodoFocus(): UseMutationResult<
 > {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      id,
-      date,
-      elapsedSeconds,
-      completed,
-    }: SettleTodoFocusInput) =>
-      settleTodoFocus(id, date, elapsedSeconds, completed),
+    mutationFn: ({ id, elapsedSeconds, completed }: SettleTodoFocusInput) =>
+      settleTodoFocus(id, elapsedSeconds, completed),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
