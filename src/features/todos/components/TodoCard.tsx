@@ -1,5 +1,7 @@
 import { Timer } from 'lucide-react'
 import { formatDuration, formatFocusTime } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { getTaskIconTone } from '../taskIcons'
 import type { Todo } from '@/types/todo'
 import { TaskFocusButton } from './TaskFocusButton'
 
@@ -12,7 +14,10 @@ function TodoIcon({ todo }: TodoIconProps) {
     return (
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-pill-morning text-[17px]"
+        className={cn(
+          'grid size-8 shrink-0 place-items-center rounded-[10px] text-[17px]',
+          getTaskIconTone(todo.iconTone).className,
+        )}
       >
         {todo.emoji}
       </span>

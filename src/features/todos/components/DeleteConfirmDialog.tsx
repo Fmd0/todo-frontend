@@ -38,6 +38,7 @@ function DeleteConfirmDialog({ todo }: DeleteConfirmDialogProps) {
       description="你确定要删掉这个吗？"
       cancelLabel="取消"
       confirmLabel="删除"
+      cardClassName="bg-sheet-surface"
       isPending={isPending}
       onCancel={() => {
         if (!isPending) closeDeleteConfirm()

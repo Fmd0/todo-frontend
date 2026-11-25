@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import type { Todo, TimeType } from '@/types/todo'
 import { useTodoForm } from '../hooks/useTodoForm'
 import { useTodoModalStore } from '../store/useTodoModalStore'
 import { TodoDetailSheet } from './TodoDetailSheet'
+import { TaskTitleInput } from './TaskTitleInput'
 import { TodoFormActions } from './TodoFormActions'
 
 export interface AddTodoSheetProps {
@@ -32,12 +32,13 @@ function AddTodoSheet({
 }: AddTodoSheetProps) {
   const closeForm = useTodoModalStore((state) => state.closeForm)
   const [detailOpen, setDetailOpen] = useState(false)
-  const { values, isEdit, isPending, canSubmit, patch, submit } = useTodoForm({
-    mode,
-    todo,
-    defaultTimeType,
-    date,
-  })
+  const { values, isEdit, isPending, canSubmit, patch, commitTitle, submit } =
+    useTodoForm({
+      mode,
+      todo,
+      defaultTimeType,
+      date,
+    })
 
   const detail = (
     <TodoDetailSheet
@@ -48,6 +49,7 @@ function AddTodoSheet({
       canSubmit={canSubmit}
       readOnly={readOnly}
       onPatch={patch}
+      onCommitTitle={commitTitle}
       onSubmit={submit}
       onStartFocus={onStartFocus}
       // 编辑态是顶层入口，关闭直接收起表单；新增态回到下面的简单弹窗
@@ -71,15 +73,14 @@ function AddTodoSheet({
           label="新增任务"
           className="space-y-6 px-5 pt-5 pb-[29px]"
         >
-          <Input
+          <TaskTitleInput
             value={values.title}
-            aria-label="任务内容"
+            ariaLabel="任务内容"
             placeholder="请输入任务名称"
-            onChange={(event) => patch({ title: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') submit()
-            }}
             className="h-6 px-3 text-2xl leading-none"
+            onChange={(title) => patch({ title })}
+            onCommit={commitTitle}
+            onEnter={submit}
           />
 
           <TodoFormActions

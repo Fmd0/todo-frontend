@@ -74,6 +74,7 @@ function Home() {
       id: focusTodo.id,
       title: focusTodo.title,
       emoji: focusTodo.emoji,
+      iconTone: focusTodo.iconTone,
       durationMinutes: focusTodo.durationMinutes,
       focusedSeconds: focusTodo.focusedSeconds,
     })

@@ -1,12 +1,13 @@
-import { Check, LoaderCircle, Lock, X } from 'lucide-react'
+import { Check, LoaderCircle, X } from 'lucide-react'
 import { useState } from 'react'
-import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import type { Todo } from '@/types/todo'
 import type { TodoFormPatch, TodoFormValues } from '../hooks/useTodoForm'
 import { TodoDeleteConfirm } from './TodoDeleteConfirm'
 import { TodoDetailFields } from './TodoDetailFields'
 import { TodoDetailFooter } from './TodoDetailFooter'
+import { TaskAppearanceSheet } from './TaskAppearanceSheet'
+import { TaskTitleField } from './TaskTitleField'
 
 export interface TodoDetailSheetProps {
   mode: 'create' | 'edit'
@@ -16,6 +17,7 @@ export interface TodoDetailSheetProps {
   canSubmit: boolean
   readOnly?: boolean
   onPatch: (next: TodoFormPatch) => void
+  onCommitTitle: (title: string) => void
   onSubmit: () => void
   /** 编辑态点击「开始任务」：走和任务行尾按钮相同的专注入口 */
   onStartFocus?: (todo: Todo) => void
@@ -32,17 +34,18 @@ function TodoDetailSheet({
   canSubmit,
   readOnly = false,
   onPatch,
+  onCommitTitle,
   onSubmit,
   onStartFocus,
   onClose,
 }: TodoDetailSheetProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const isEdit = mode === 'edit' && todo !== null
   const isReadOnly = isEdit && readOnly
   const showTrash = isEdit && !isReadOnly && !confirmingDelete
   const title = isReadOnly ? '任务详情' : isEdit ? '编辑任务' : '新增任务'
   const sheetLabel = isReadOnly ? '任务详情' : `${title}详细信息`
-  const emoji = todo?.emoji ?? '🌅'
   const footerLabel = isEdit ? '开始任务' : '创建任务'
 
   function handleFooterAction(): void {
@@ -54,12 +57,13 @@ function TodoDetailSheet({
   }
 
   return (
-    <Sheet
-      open
-      onOpenChange={(next) => {
-        if (!next && !isPending) onClose()
-      }}
-    >
+    <>
+      <Sheet
+        open
+        onOpenChange={(next) => {
+          if (!next && !isPending) onClose()
+        }}
+      >
       <SheetContent variant="full" label={sheetLabel}>
         <header className="flex shrink-0 items-center justify-between px-5 pt-4 pb-[26px]">
           <button
@@ -99,33 +103,16 @@ function TodoDetailSheet({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-          <div className="relative flex h-[60px] items-center rounded-[28px] bg-surface pr-16 pl-5">
-            <Input
-              value={values.title}
-              aria-label="任务名称"
-              readOnly={isReadOnly}
-              placeholder="请输入任务名称"
-              onChange={
-                isReadOnly
-                  ? undefined
-                  : (event) => onPatch({ title: event.target.value })
-              }
-              onKeyDown={(event) => {
-                if (!isReadOnly && event.key === 'Enter') onSubmit()
-              }}
-              className="h-full text-[18px]"
-            />
-
-            <span
-              aria-hidden="true"
-              className="absolute top-1/2 right-4 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-emoji-chip text-[17px]"
-            >
-              {emoji}
-              <span className="absolute -right-1.5 -bottom-1 grid size-[19px] place-items-center rounded-full bg-brand/15 ring-2 ring-surface">
-                <Lock className="size-2.5 text-brand" strokeWidth={2.4} />
-              </span>
-            </span>
-          </div>
+          <TaskTitleField
+            title={values.title}
+            emoji={values.emoji}
+            iconTone={values.iconTone}
+            readOnly={isReadOnly}
+            onChange={(title) => onPatch({ title })}
+            onCommitTitle={onCommitTitle}
+            onSubmit={onSubmit}
+            onOpenAppearance={() => setAppearanceOpen(true)}
+          />
 
           <TodoDetailFields
             timeType={values.timeType}
@@ -167,8 +154,20 @@ function TodoDetailSheet({
             onCancel={() => setConfirmingDelete(false)}
           />
         )}
-      </SheetContent>
-    </Sheet>
+        </SheetContent>
+      </Sheet>
+
+      {appearanceOpen && !isReadOnly && (
+        <TaskAppearanceSheet
+          title={values.title}
+          emoji={values.emoji}
+          tone={values.iconTone}
+          onEmojiChange={(nextEmoji) => onPatch({ emoji: nextEmoji })}
+          onToneChange={(nextTone) => onPatch({ iconTone: nextTone })}
+          onClose={() => setAppearanceOpen(false)}
+        />
+      )}
+    </>
   )
 }
 

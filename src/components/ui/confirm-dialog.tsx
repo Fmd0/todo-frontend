@@ -9,6 +9,8 @@ export interface ConfirmDialogProps {
   icon?: ReactNode
   cancelLabel?: string
   confirmLabel?: string
+  /** 额外覆盖卡片底色，例如删除任务用暖灰 */
+  cardClassName?: string
   isPending?: boolean
   onCancel?: () => void
   onConfirm: () => void
@@ -25,6 +27,7 @@ function ConfirmDialog({
   icon,
   cancelLabel = '取消',
   confirmLabel = '确认',
+  cardClassName,
   isPending = false,
   onCancel,
   onConfirm,
@@ -44,7 +47,12 @@ function ConfirmDialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-60 bg-black/40 data-[state=open]:animate-overlay-in" />
 
         <DialogPrimitive.Content className="fixed inset-0 z-60 grid place-items-center p-4 outline-none">
-          <div className="max-h-[calc(100svh-32px)] w-[320px] max-w-full animate-dialog-in overflow-y-auto rounded-[32px] bg-surface p-5 shadow-[0_24px_64px_-20px_rgba(24,20,40,0.55)] ring-1 ring-black/5">
+          <div
+            className={cn(
+              'max-h-[calc(100svh-32px)] w-[320px] max-w-full animate-dialog-in overflow-y-auto rounded-[32px] bg-surface p-5 shadow-[0_24px_64px_-20px_rgba(24,20,40,0.55)] ring-1 ring-black/5',
+              cardClassName,
+            )}
+          >
             <DialogPrimitive.Title className="sr-only">
               {title}
             </DialogPrimitive.Title>

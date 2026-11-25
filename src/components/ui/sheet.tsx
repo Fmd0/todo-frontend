@@ -22,6 +22,8 @@ export interface SheetContentProps
   /** 无可见标题时提供的无障碍标题 */
   label: string
   variant?: SheetVariant
+  /** 嵌套在 full sheet 之上时使用更高的层级 */
+  elevated?: boolean
 }
 
 const SHEET_VARIANT_CLASS: Record<SheetVariant, string> = {
@@ -38,24 +40,26 @@ function SheetContent({
   children,
   label,
   variant = 'floating',
+  elevated = false,
   ...props
 }: SheetContentProps) {
   const isFull = variant === 'full'
+  const layerClass = elevated ? 'z-[70]' : isFull ? 'z-60' : 'z-50'
 
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
         className={cn(
           'fixed inset-0 bg-black/20',
-          isFull ? 'z-60' : 'z-50',
+          layerClass,
           'data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out',
         )}
       />
       <DialogPrimitive.Content
         className={cn(
           // Portal 挂到 body 上，用 mx-auto + max-w 把它收在手机框内
-          'fixed z-50 mx-auto outline-none',
-          isFull && 'z-60',
+          'fixed mx-auto outline-none',
+          layerClass,
           SHEET_VARIANT_CLASS[variant],
           isFull && 'flex flex-col',
           'data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out',

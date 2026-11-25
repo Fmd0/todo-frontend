@@ -1,4 +1,5 @@
 import { TimerReset } from 'lucide-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useEffect, useState } from 'react'
 import { FocusRingInput } from '@/features/focus/components/FocusRingInput'
 import { FocusSessionVisual } from '@/features/focus/components/FocusSessionVisual'
@@ -16,6 +17,7 @@ const DEFAULT_MINUTES = 15
 /** 专注模式：准备专注 / 专注中（含任务专注与自由专注） */
 function Focus() {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES)
+  const [confirmingEnd, setConfirmingEnd] = useState(false)
   const { completedTask, handleSettlement, clearCompletedTask } =
     useFocusSettlement()
 
@@ -84,7 +86,7 @@ function Focus() {
       {isActive && (
         <button
           type="button"
-          onClick={handleEnd}
+          onClick={() => setConfirmingEnd(true)}
           className="absolute top-3 right-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-4 text-[16px] font-medium text-ink-strong shadow-[0_6px_16px_-10px_rgba(24,20,40,0.28)]"
         >
           <TimerReset className="size-5" aria-hidden="true" />
@@ -167,6 +169,20 @@ function Focus() {
 
       {completedTask && (
         <TaskCompleteDialog task={completedTask} onClose={clearCompletedTask} />
+      )}
+
+      {confirmingEnd && (
+        <ConfirmDialog
+          title="要结束这次专注吗？"
+          description="结束后会立即结算本次专注时间，未完成的任务会保留已专注的进度。"
+          cancelLabel="继续专注"
+          confirmLabel="结束专注"
+          onCancel={() => setConfirmingEnd(false)}
+          onConfirm={() => {
+            setConfirmingEnd(false)
+            handleEnd()
+          }}
+        />
       )}
     </div>
   )

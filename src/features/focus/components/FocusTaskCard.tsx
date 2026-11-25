@@ -1,5 +1,6 @@
 import { formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { getTaskIconTone } from '@/features/todos/taskIcons'
 import type { FocusSessionStatus, FocusTask } from '@/types/focus'
 
 export interface FocusTaskCardProps {
@@ -8,55 +9,52 @@ export interface FocusTaskCardProps {
   remainingMs: number
 }
 
-/** 专注中的任务信息卡：有任务时展示任务，没有任务时展示自由专注 */
+/** 专注中的任务信息：轻量胶囊，融入页面而不是独立卡片 */
 function FocusTaskCard({ task, status, remainingMs }: FocusTaskCardProps) {
   const completed = task?.completed ?? false
   const statusLabel =
-    status === 'running'
-      ? '专注中'
-      : completed
-        ? '已完成'
-        : remainingMs === 0
-          ? '已结束'
-          : '已暂停'
-  const statusClass =
-    status === 'running'
-      ? 'bg-focus-track text-focus-arrow'
-      : completed
-        ? 'bg-success/10 text-success'
-        : 'bg-secondary text-ink-muted'
+    completed
+      ? '已完成'
+      : remainingMs === 0
+        ? '已结束'
+        : '已暂停'
+  const statusClass = completed
+    ? 'bg-success/10 text-success'
+    : 'bg-secondary text-ink-muted'
+  const tone = getTaskIconTone(task?.iconTone)
 
   return (
-    <div className="mt-4 flex w-[300px] max-w-[85vw] items-center gap-3 rounded-[22px] bg-surface/75 px-3.5 py-2.5 text-left shadow-[0_10px_24px_-18px_rgba(24,20,40,0.3)] backdrop-blur-sm">
+    <div className="mt-3 inline-flex max-w-[86vw] items-center gap-2 rounded-full border border-surface/60 bg-surface/35 px-2.5 py-1.5 backdrop-blur-sm">
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-[14px] text-[22px]',
-          task ? 'bg-pill-morning' : 'bg-emoji-chip',
+          'grid size-7 shrink-0 place-items-center rounded-full text-[15px]',
+          tone.className,
         )}
       >
         {task ? (task.emoji ?? '🎯') : '✨'}
       </span>
 
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] leading-tight font-semibold text-ink-strong">
-          {task?.title ?? '自由专注'}
-        </p>
-        <p className="mt-1 text-[11px] leading-none text-ink-muted">
-          {task
-            ? `任务时长 ${formatDuration(task.durationMinutes)}`
-            : '不关联任务，按自己的节奏来'}
-        </p>
-      </div>
-
-      <span
-        className={cn(
-          'shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold',
-          statusClass,
-        )}
-      >
-        {statusLabel}
+      <span className="min-w-0 max-w-[170px] truncate text-[13px] font-medium text-ink-strong">
+        {task?.title ?? '自由专注'}
       </span>
+
+      <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-ink-muted/40" />
+
+      <span className="shrink-0 text-[10px] text-ink-muted">
+        {task ? formatDuration(task.durationMinutes) : '自由节奏'}
+      </span>
+
+      {status !== 'running' && (
+        <span
+          className={cn(
+            'shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold',
+            statusClass,
+          )}
+        >
+          {statusLabel}
+        </span>
+      )}
     </div>
   )
 }

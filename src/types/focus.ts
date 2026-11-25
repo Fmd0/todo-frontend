@@ -1,4 +1,7 @@
+import type { TaskIconTone } from './todo'
+
 /** 专注会话状态 */
+
 export type FocusSessionStatus = 'idle' | 'running' | 'paused'
 
 /** 从任务进入专注时携带的快照 */
@@ -6,6 +9,7 @@ export interface FocusTaskInput {
   id: string
   title: string
   emoji?: string
+  iconTone?: TaskIconTone
   durationMinutes: number
   focusedSeconds: number
 }
