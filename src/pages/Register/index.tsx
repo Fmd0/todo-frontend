@@ -1,56 +1,46 @@
 import { LoaderCircle } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import {
-  Link,
-  Navigate,
-  useNavigate,
-  useSearchParams,
-} from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { PageFallback } from '@/components/PageFallback'
 import { Input } from '@/components/ui/input'
 import { AuthField } from '@/features/auth/components/AuthField'
 import { AuthShell } from '@/features/auth/components/AuthShell'
-import { registerWithPassword } from '@/features/auth/mock-api'
+import { useRegisterMutation } from '@/features/auth/hooks/useAuthMutations'
 import { authPath, readAuthRedirect } from '@/features/auth/redirect'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
-import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
-import { resetGuestTodos } from '@/lib/mock-api'
 
 function Register() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
-  const setUser = useAuthStore((state) => state.setUser)
+  const sessionReady = useAuthStore((state) => state.sessionReady)
+  const registerMutation = useRegisterMutation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
 
   const redirectTo = readAuthRedirect(searchParams.get('redirect'))
+
+  if (!sessionReady) return <PageFallback />
   if (user) return <Navigate to={redirectTo} replace />
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    if (pending) return
+    if (registerMutation.isPending) return
 
-    setPending(true)
     setError(null)
     try {
-      const nextUser = await registerWithPassword(username, password)
-      resetGuestTodos()
-      useFocusSessionStore.getState().stop()
+      await registerMutation.mutateAsync({ username, password })
       queryClient.clear()
-      setUser(nextUser)
       toast.success('注册成功')
       navigate(redirectTo, { replace: true })
     } catch (submitError) {
       setError(
         submitError instanceof Error ? submitError.message : '注册失败，请重试',
       )
-    } finally {
-      setPending(false)
     }
   }
 
@@ -91,13 +81,13 @@ function Register() {
 
         <button
           type="submit"
-          disabled={pending}
+          disabled={registerMutation.isPending}
           className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink-strong text-[16px] font-semibold text-surface transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {pending && (
+          {registerMutation.isPending && (
             <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
           )}
-          {pending ? '注册中' : '注册并登录'}
+          {registerMutation.isPending ? '注册中' : '注册并登录'}
         </button>
       </form>
 

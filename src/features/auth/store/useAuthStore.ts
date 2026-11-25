@@ -1,55 +1,75 @@
 import { create } from 'zustand'
-import type { AuthUser } from '@/types/auth'
+import { ApiError } from '@/lib/api-client'
+import type { AuthSession, AuthUser } from '@/types/auth'
+import { fetchCurrentUser } from '../api'
+import { persistSession, readStoredSession } from '../session-storage'
 
-const AUTH_STORAGE_KEY = 'todo-auth-user'
-
-function isAuthUser(value: unknown): value is AuthUser {
-  if (typeof value !== 'object' || value === null) return false
-  const candidate = value as Record<string, unknown>
-  return (
-    typeof candidate.id === 'string' && typeof candidate.username === 'string'
-  )
-}
-
-function readStoredUser(): AuthUser | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    return isAuthUser(parsed) ? parsed : null
-  } catch {
-    return null
-  }
-}
-
-function persistUser(user: AuthUser | null): void {
-  if (typeof window === 'undefined') return
-  try {
-    if (user) {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user))
-      return
-    }
-    window.localStorage.removeItem(AUTH_STORAGE_KEY)
-  } catch {
-    // localStorage 不可用时退回内存态
-  }
-}
+const storedSession = readStoredSession()
 
 interface AuthState {
   user: AuthUser | null
-  setUser: (user: AuthUser) => void
+  accessToken: string | null
+  /** 本地有令牌时，等待 GET /api/users/me 校验完成前为 false */
+  sessionReady: boolean
+  setSession: (session: AuthSession) => void
+  updateUser: (user: AuthUser) => void
   logout: () => void
+  restoreSession: () => Promise<void>
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  user: readStoredUser(),
-  setUser: (user) => {
-    persistUser(user)
+/** 应用启动时的会话恢复只跑一次，避免 StrictMode 或重复调用重复请求 */
+let restorePromise: Promise<void> | null = null
+
+export const useAuthStore = create<AuthState>((set, get) => ({
+  user: storedSession?.user ?? null,
+  accessToken: storedSession?.accessToken ?? null,
+  sessionReady: storedSession === null,
+
+  setSession: (session) => {
+    persistSession(session)
+    set({
+      user: session.user,
+      accessToken: session.accessToken,
+      sessionReady: true,
+    })
+  },
+
+  updateUser: (user) => {
+    const accessToken = get().accessToken
+    if (!accessToken) return
+
+    persistSession({ accessToken, user })
     set({ user })
   },
+
   logout: () => {
-    persistUser(null)
-    set({ user: null })
+    persistSession(null)
+    set({ user: null, accessToken: null, sessionReady: true })
+  },
+
+  restoreSession: () => {
+    const accessToken = get().accessToken
+    if (!accessToken) {
+      set({ sessionReady: true })
+      return Promise.resolve()
+    }
+    if (restorePromise) return restorePromise
+
+    restorePromise = (async () => {
+      try {
+        const user = await fetchCurrentUser(accessToken)
+        get().updateUser(user)
+      } catch (error) {
+        // 令牌无效或过期时按未登录处理；网络错误保留本地登录态
+        if (error instanceof ApiError && error.status === 401) {
+          get().logout()
+        }
+      } finally {
+        restorePromise = null
+        set({ sessionReady: true })
+      }
+    })()
+
+    return restorePromise
   },
 }))

@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { useUpdateProfileMutation } from '@/features/auth/hooks/useAuthMutations'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import {
   ProfileEditSheet,
@@ -21,16 +22,13 @@ import { useProfileStore } from '@/features/profile/store/useProfileStore'
 function Profile() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
-  const name = useProfileStore((state) => state.name)
-  const avatarId = useProfileStore((state) => state.avatarId)
   const redeemedGifts = useProfileStore((state) => state.redeemedGifts)
-  const updateName = useProfileStore((state) => state.updateName)
-  const updateAvatar = useProfileStore((state) => state.updateAvatar)
+  const updateProfile = useUpdateProfileMutation()
   const [editing, setEditing] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [logoutOpen, setLogoutOpen] = useState(false)
-
-  const avatar = getProfileAvatar(avatarId)
 
   function handleLogout(): void {
     useFocusSessionStore.getState().stop()
@@ -41,20 +39,33 @@ function Profile() {
   }
 
   function handleSave(values: ProfileEditValues): void {
-    updateName(values.name)
-    updateAvatar(values.avatarId)
-    setEditing(false)
-    toast.success('资料已更新')
+    if (updateProfile.isPending) return
+
+    setSaveError(null)
+    updateProfile.mutate(values, {
+      onSuccess: () => {
+        setEditing(false)
+        toast.success('资料已更新')
+      },
+      onError: (error) => {
+        setSaveError(error.message)
+      },
+    })
   }
+
+  if (!user) return null
 
   return (
     <div className="space-y-5">
       <ProfileHeader />
 
       <ProfileHero
-        name={name}
-        avatar={avatar}
-        onEdit={() => setEditing(true)}
+        nickname={user.nickname}
+        avatar={getProfileAvatar(user.avatarId)}
+        onEdit={() => {
+          setSaveError(null)
+          setEditing(true)
+        }}
       />
 
       <ProfileStats redeemedCount={redeemedGifts.length} />
@@ -88,8 +99,10 @@ function Profile() {
 
       {editing && (
         <ProfileEditSheet
-          name={name}
-          avatarId={avatarId}
+          nickname={user.nickname}
+          avatarId={user.avatarId}
+          pending={updateProfile.isPending}
+          error={saveError}
           onClose={() => setEditing(false)}
           onSave={handleSave}
         />

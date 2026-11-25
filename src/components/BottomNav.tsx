@@ -6,7 +6,6 @@ import { GuestLoginButton } from '@/features/auth/components/GuestLoginButton'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { getProfileAvatar } from '@/features/profile/constants'
-import { useProfileStore } from '@/features/profile/store/useProfileStore'
 import { useSettleTodoFocus } from '@/hooks/useTodos'
 import { cn } from '@/lib/utils'
 import {
@@ -36,8 +35,7 @@ function BottomNav() {
   const user = useAuthStore((state) => state.user)
   const focusStatus = useFocusSessionStore((state) => state.status)
   const pauseFocus = useFocusSessionStore((state) => state.pause)
-  const avatarId = useProfileStore((state) => state.avatarId)
-  const avatar = getProfileAvatar(avatarId)
+  const avatar = getProfileAvatar(user?.avatarId ?? 'octopus')
   const { mutate: settleTodoFocus } = useSettleTodoFocus()
   const [pendingTo, setPendingTo] = useState<string | null>(null)
 

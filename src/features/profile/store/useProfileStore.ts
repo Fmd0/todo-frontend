@@ -36,25 +36,13 @@ const SEED_GIFTS: RedeemedGift[] = [
 ]
 
 interface ProfileState {
-  name: string
-  avatarId: string
   redeemedGifts: RedeemedGift[]
-  updateName: (name: string) => void
-  updateAvatar: (avatarId: string) => void
   addRedeemedGift: (gift: RedeemedGift) => void
 }
 
+/** 仅保存本地礼品记录；昵称与头像属于后端用户资料 */
 export const useProfileStore = create<ProfileState>((set) => ({
-  name: '小章鱼',
-  avatarId: 'octopus',
   redeemedGifts: SEED_GIFTS,
-
-  updateName: (name) => {
-    const trimmed = name.trim()
-    if (trimmed) set({ name: trimmed })
-  },
-
-  updateAvatar: (avatarId) => set({ avatarId }),
 
   addRedeemedGift: (gift) =>
     set((state) => ({ redeemedGifts: [gift, ...state.redeemedGifts] })),

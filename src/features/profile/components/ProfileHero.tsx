@@ -3,13 +3,13 @@ import { cn } from '@/lib/utils'
 import type { ProfileAvatarOption } from '@/types/profile'
 
 export interface ProfileHeroProps {
-  name: string
+  nickname: string
   avatar: ProfileAvatarOption
   onEdit: () => void
 }
 
-/** 个人资料卡：头像、用户名和编辑入口 */
-function ProfileHero({ name, avatar, onEdit }: ProfileHeroProps) {
+/** 个人资料卡：头像、昵称和编辑入口 */
+function ProfileHero({ nickname, avatar, onEdit }: ProfileHeroProps) {
   return (
     <section className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-pill-evening to-pill-afternoon px-5 py-5 shadow-[0_10px_28px_-18px_rgba(24,20,40,0.3)]">
       <span
@@ -31,7 +31,7 @@ function ProfileHero({ name, avatar, onEdit }: ProfileHeroProps) {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium text-ink-muted">个人资料</p>
           <h2 className="mt-1 truncate text-[23px] leading-tight font-bold text-ink-strong">
-            {name}
+            {nickname}
           </h2>
           <span className="mt-1.5 inline-flex rounded-full bg-surface/70 px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
             专注生活家
