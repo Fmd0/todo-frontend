@@ -9,12 +9,14 @@ import {
   MallError,
   MallSkeleton,
 } from '@/features/mall/components/MallStates'
+import { useProfileStore } from '@/features/profile/store/useProfileStore'
 import { useMallOverviewQuery, useRedeemMallItem } from '@/hooks/useMall'
 import type { MallItem } from '@/types/mall'
 
 function Mall() {
   const mallQuery = useMallOverviewQuery()
   const redeemMutation = useRedeemMallItem()
+  const addRedeemedGift = useProfileStore((state) => state.addRedeemedGift)
   const [redeemTarget, setRedeemTarget] = useState<MallItem | null>(null)
 
   const overview = mallQuery.data
@@ -25,6 +27,15 @@ function Mall() {
     const item = redeemTarget
     redeemMutation.mutate(item.id, {
       onSuccess: () => {
+        addRedeemedGift({
+          id: `${item.id}-${Date.now()}`,
+          itemId: item.id,
+          name: item.name,
+          emoji: item.emoji,
+          points: item.points,
+          tone: item.tone,
+          redeemedAt: new Date().toISOString(),
+        })
         toast.success(`已兑换「${item.name}」`)
         setRedeemTarget(null)
       },

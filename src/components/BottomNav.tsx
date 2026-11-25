@@ -3,8 +3,9 @@ import { NavLink, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
+import { getProfileAvatar } from '@/features/profile/constants'
+import { useProfileStore } from '@/features/profile/store/useProfileStore'
 import { useSettleTodoFocus } from '@/hooks/useTodos'
-import { COMING_SOON_MESSAGE } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import {
   FocusNavIcon,
@@ -32,6 +33,8 @@ function BottomNav() {
   const navigate = useNavigate()
   const focusStatus = useFocusSessionStore((state) => state.status)
   const pauseFocus = useFocusSessionStore((state) => state.pause)
+  const avatarId = useProfileStore((state) => state.avatarId)
+  const avatar = getProfileAvatar(avatarId)
   const { mutate: settleTodoFocus } = useSettleTodoFocus()
   const [pendingTo, setPendingTo] = useState<string | null>(null)
 
@@ -99,14 +102,21 @@ function BottomNav() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            aria-label="AI 助手"
-            onClick={() => toast(COMING_SOON_MESSAGE)}
-            className="mascot-gradient pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95"
+          <NavLink
+            to="/profile"
+            end
+            aria-label="个人中心"
+            onClick={(event) => handleNavClick(event, '/profile')}
+            className={({ isActive }) =>
+              cn(
+                'mascot-gradient pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95',
+                isActive &&
+                  'ring-2 ring-brand/50 ring-offset-2 ring-offset-canvas',
+              )
+            }
           >
-            <span aria-hidden="true">🙂</span>
-          </button>
+            <span aria-hidden="true">{avatar.emoji}</span>
+          </NavLink>
         </div>
       </div>
 

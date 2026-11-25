@@ -1,14 +1,6 @@
+import { MALL_TONE_CLASS } from '@/features/mall/mallTone'
 import { cn } from '@/lib/utils'
-import type { MallArtTone, MallItem } from '@/types/mall'
-
-const TONE_CLASS: Record<MallArtTone, string> = {
-  peach: 'bg-pill-morning',
-  sky: 'bg-pill-afternoon',
-  lilac: 'bg-pill-evening',
-  lime: 'bg-emoji-chip',
-  sand: 'bg-focus-inner',
-  stone: 'bg-pill-anytime',
-}
+import type { MallItem } from '@/types/mall'
 
 export interface MallItemArtworkProps {
   item: MallItem
@@ -21,7 +13,7 @@ function MallItemArtwork({ item }: MallItemArtworkProps) {
       aria-hidden="true"
       className={cn(
         'relative aspect-[4/3] overflow-hidden rounded-[20px]',
-        TONE_CLASS[item.tone],
+        MALL_TONE_CLASS[item.tone],
       )}
     >
       <span className="absolute -top-4 -left-3 size-14 rounded-full bg-surface/50" />
