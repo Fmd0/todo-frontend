@@ -1,3 +1,6 @@
+/** 访客任务数据的 owner key */
+export const GUEST_OWNER = 'guest'
+
 export const TOAST_MESSAGES = {
   createSuccess: '新增成功',
   createFailure: '新增失败',

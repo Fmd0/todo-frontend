@@ -6,6 +6,8 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query'
+import { GUEST_OWNER } from '@/lib/constants'
+import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import {
   createTodo,
   deleteTodo,
@@ -19,24 +21,33 @@ export const TODO_QUERY_ROOT = 'todos'
 
 export const todoQueryKeys = {
   all: [TODO_QUERY_ROOT] as const,
-  byDate: (date: string) => [TODO_QUERY_ROOT, date] as const,
+  byDate: (owner: string, date: string) =>
+    [TODO_QUERY_ROOT, owner, date] as const,
 }
 
 function invalidateTodos(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: todoQueryKeys.all })
 }
 
+/** 未登录时使用访客库，登录后使用当前用户自己的库 */
+function useTodoOwner(): string {
+  const user = useAuthStore((state) => state.user)
+  return user?.id ?? GUEST_OWNER
+}
+
 export function useTodosQuery(date: string): UseQueryResult<Todo[], Error> {
+  const owner = useTodoOwner()
   return useQuery({
-    queryKey: todoQueryKeys.byDate(date),
-    queryFn: () => fetchTodos(date),
+    queryKey: todoQueryKeys.byDate(owner, date),
+    queryFn: () => fetchTodos(owner, date),
   })
 }
 
 export function useCreateTodo(): UseMutationResult<Todo, Error, TodoDraft> {
   const queryClient = useQueryClient()
+  const owner = useTodoOwner()
   return useMutation({
-    mutationFn: (draft: TodoDraft) => createTodo(draft),
+    mutationFn: (draft: TodoDraft) => createTodo(owner, draft),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
@@ -48,8 +59,10 @@ export interface UpdateTodoInput {
 
 export function useUpdateTodo(): UseMutationResult<Todo, Error, UpdateTodoInput> {
   const queryClient = useQueryClient()
+  const owner = useTodoOwner()
   return useMutation({
-    mutationFn: ({ id, patch }: UpdateTodoInput) => updateTodo(id, patch),
+    mutationFn: ({ id, patch }: UpdateTodoInput) =>
+      updateTodo(owner, id, patch),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
@@ -67,17 +80,19 @@ export function useSettleTodoFocus(): UseMutationResult<
   SettleTodoFocusInput
 > {
   const queryClient = useQueryClient()
+  const owner = useTodoOwner()
   return useMutation({
     mutationFn: ({ id, elapsedSeconds, completed }: SettleTodoFocusInput) =>
-      settleTodoFocus(id, elapsedSeconds, completed),
+      settleTodoFocus(owner, id, elapsedSeconds, completed),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
 
 export function useDeleteTodo(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient()
+  const owner = useTodoOwner()
   return useMutation({
-    mutationFn: (id: string) => deleteTodo(id),
+    mutationFn: (id: string) => deleteTodo(owner, id),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }

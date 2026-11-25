@@ -2,6 +2,8 @@ import { useState, type ComponentType, type MouseEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { GuestLoginButton } from '@/features/auth/components/GuestLoginButton'
+import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { getProfileAvatar } from '@/features/profile/constants'
 import { useProfileStore } from '@/features/profile/store/useProfileStore'
@@ -31,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
 function BottomNav() {
   const location = useLocation()
   const navigate = useNavigate()
+  const user = useAuthStore((state) => state.user)
   const focusStatus = useFocusSessionStore((state) => state.status)
   const pauseFocus = useFocusSessionStore((state) => state.pause)
   const avatarId = useProfileStore((state) => state.avatarId)
@@ -101,22 +104,26 @@ function BottomNav() {
             ))}
           </nav>
 
-          <NavLink
-            to="/profile"
-            end
-            aria-label="个人中心"
-            onClick={(event) => handleNavClick(event, '/profile')}
-            className={({ isActive }) =>
-              cn(
-                'pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95',
-                avatar.toneClass,
-                isActive &&
-                  'ring-2 ring-brand/50 ring-offset-2 ring-offset-canvas',
-              )
-            }
-          >
-            <span aria-hidden="true">{avatar.emoji}</span>
-          </NavLink>
+          {user ? (
+            <NavLink
+              to="/profile"
+              end
+              aria-label="个人中心"
+              onClick={(event) => handleNavClick(event, '/profile')}
+              className={({ isActive }) =>
+                cn(
+                  'pointer-events-auto grid size-16 shrink-0 place-items-center rounded-full text-3xl shadow-[0_14px_32px_-14px_rgba(24,20,40,0.4)] transition-transform active:scale-95',
+                  avatar.toneClass,
+                  isActive &&
+                    'ring-2 ring-brand/50 ring-offset-2 ring-offset-canvas',
+                )
+              }
+            >
+              <span aria-hidden="true">{avatar.emoji}</span>
+            </NavLink>
+          ) : (
+            <GuestLoginButton />
+          )}
         </div>
       </div>
 

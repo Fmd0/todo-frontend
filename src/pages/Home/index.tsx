@@ -1,6 +1,11 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import {
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { AddTodoSheet } from '@/features/todos/components/AddTodoSheet'
 import { DeleteConfirmDialog } from '@/features/todos/components/DeleteConfirmDialog'
 import { HomeHeader } from '@/features/todos/components/HomeHeader'
@@ -22,10 +27,13 @@ function Home() {
   const selectedDate = fromDateKey(selectedDateKey)
 
   const navigate = useNavigate()
+  const location = useLocation()
+  const user = useAuthStore((state) => state.user)
   const todosQuery = useTodosQuery(selectedDateKey)
   const startTaskFocus = useFocusSessionStore((state) => state.startTaskFocus)
 
   const [focusTodo, setFocusTodo] = useState<Todo | null>(null)
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false)
 
   const actionTodo = useTodoModalStore((state) => state.actionTodo)
   const formSheet = useTodoModalStore((state) => state.formSheet)
@@ -49,6 +57,14 @@ function Home() {
       return
     }
     openActions(todo)
+  }
+
+  function handleRequestStartFocus(todo: Todo): void {
+    if (!user) {
+      setLoginPromptOpen(true)
+      return
+    }
+    setFocusTodo(todo)
   }
 
   function handleConfirmStartFocus(): void {
@@ -88,7 +104,7 @@ function Home() {
         <TodoCategoryList
           todos={todosQuery.data}
           onOpenTodo={handleOpenTodo}
-          onStartFocus={setFocusTodo}
+          onStartFocus={handleRequestStartFocus}
           onAddTodo={handleAddTodo}
         />
       )}
@@ -102,11 +118,28 @@ function Home() {
           defaultTimeType={formSheet.defaultTimeType}
           date={selectedDateKey}
           readOnly={formSheet.readOnly}
-          onStartFocus={setFocusTodo}
+          onStartFocus={handleRequestStartFocus}
         />
       )}
 
       {deleteTarget && <DeleteConfirmDialog todo={deleteTarget} />}
+
+      {loginPromptOpen && (
+        <ConfirmDialog
+          title="登录后开始专注"
+          description="登录后即可开始专注任务。访客模式下对任务的修改不会保存。"
+          cancelLabel="先不登录"
+          confirmLabel="去登录"
+          onCancel={() => setLoginPromptOpen(false)}
+          onConfirm={() => {
+            setLoginPromptOpen(false)
+            closeForm()
+            navigate(
+              `/login?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`,
+            )
+          }}
+        />
+      )}
 
       {focusTodo && (
         <ConfirmDialog

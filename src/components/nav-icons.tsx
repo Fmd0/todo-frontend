@@ -83,9 +83,28 @@ function LeaderboardNavIcon({ className }: NavIconProps) {
   )
 }
 
+function UserNavIcon({ className }: NavIconProps) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="16" cy="11" r="5" />
+      <path d="M6.5 26c0-4.8 4.3-8.7 9.5-8.7s9.5 3.9 9.5 8.7" />
+    </svg>
+  )
+}
+
 export {
   ListNavIcon,
   FocusNavIcon,
   MallNavIcon,
   LeaderboardNavIcon,
+  UserNavIcon,
 }
