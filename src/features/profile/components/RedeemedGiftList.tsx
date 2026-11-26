@@ -1,16 +1,28 @@
-import { ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronRight, RefreshCw, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
 import { MALL_TONE_CLASS } from '@/features/mall/mallTone'
 import { formatDateLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { RedeemedGift } from '@/types/profile'
+import type { RedeemedGift } from '@/types/mall'
+
+const GIFT_SKELETON_KEYS = ['gift-skeleton-1', 'gift-skeleton-2']
 
 export interface RedeemedGiftListProps {
   gifts: RedeemedGift[]
+  isPending?: boolean
+  isError?: boolean
+  onRetry?: () => void
 }
 
 /** 已兑换礼品：数量、兑换日期和消耗积分 */
-function RedeemedGiftList({ gifts }: RedeemedGiftListProps) {
+function RedeemedGiftList({
+  gifts,
+  isPending = false,
+  isError = false,
+  onRetry,
+}: RedeemedGiftListProps) {
+  const countLabel = isPending ? '加载中' : isError ? '—' : `${gifts.length} 件`
+
   return (
     <section aria-label="我的礼品" className="space-y-2.5">
       <div className="flex items-center justify-between px-1">
@@ -18,7 +30,7 @@ function RedeemedGiftList({ gifts }: RedeemedGiftListProps) {
           <h2 className="text-[17px] font-bold tracking-tight text-ink-strong">
             我的礼品
           </h2>
-          <span className="text-[11px] text-ink-muted">{gifts.length} 件</span>
+          <span className="text-[11px] text-ink-muted">{countLabel}</span>
         </div>
         <Link
           to="/mall"
@@ -29,7 +41,34 @@ function RedeemedGiftList({ gifts }: RedeemedGiftListProps) {
         </Link>
       </div>
 
-      {gifts.length === 0 ? (
+      {isPending ? (
+        <div aria-busy="true" className="space-y-2">
+          <span className="sr-only">礼品记录加载中</span>
+          {GIFT_SKELETON_KEYS.map((key) => (
+            <div
+              key={key}
+              className="h-[68px] animate-pulse rounded-[24px] bg-surface/80"
+            />
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="flex flex-col items-center gap-3 rounded-[24px] bg-surface py-8 text-center shadow-[0_8px_24px_-16px_rgba(24,20,40,0.3)]">
+          <span aria-hidden="true" className="text-[30px] leading-none">
+            🎁
+          </span>
+          <p className="text-[14px] font-semibold text-ink">礼品记录加载失败</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary px-4 text-[13px] font-semibold text-ink transition-[filter] hover:brightness-[0.97]"
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+              重新加载
+            </button>
+          )}
+        </div>
+      ) : gifts.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-[24px] bg-surface py-10 text-center shadow-[0_8px_24px_-16px_rgba(24,20,40,0.3)]">
           <span aria-hidden="true" className="text-[32px] leading-none">
             🎁

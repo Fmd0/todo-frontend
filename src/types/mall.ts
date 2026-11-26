@@ -28,3 +28,21 @@ export interface MallOverview {
   /** 已按积分从低到高排序 */
   items: MallItem[]
 }
+
+/** 已兑换礼品记录，字段为兑换时的礼品快照 */
+export interface RedeemedGift {
+  id: string
+  itemId: string
+  name: string
+  emoji: string
+  tone: MallArtTone
+  points: number
+  /** 兑换时间，ISO 8601 UTC */
+  redeemedAt: string
+}
+
+/** 兑换成功后的最新积分概况与兑换记录 */
+export interface RedemptionResult {
+  profile: MallProfile
+  redemption: RedeemedGift
+}

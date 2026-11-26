@@ -9,14 +9,12 @@ import {
   MallError,
   MallSkeleton,
 } from '@/features/mall/components/MallStates'
-import { useProfileStore } from '@/features/profile/store/useProfileStore'
 import { useMallOverviewQuery, useRedeemMallItem } from '@/hooks/useMall'
 import type { MallItem } from '@/types/mall'
 
 function Mall() {
   const mallQuery = useMallOverviewQuery()
   const redeemMutation = useRedeemMallItem()
-  const addRedeemedGift = useProfileStore((state) => state.addRedeemedGift)
   const [redeemTarget, setRedeemTarget] = useState<MallItem | null>(null)
 
   const overview = mallQuery.data
@@ -27,15 +25,6 @@ function Mall() {
     const item = redeemTarget
     redeemMutation.mutate(item.id, {
       onSuccess: () => {
-        addRedeemedGift({
-          id: `${item.id}-${Date.now()}`,
-          itemId: item.id,
-          name: item.name,
-          emoji: item.emoji,
-          points: item.points,
-          tone: item.tone,
-          redeemedAt: new Date().toISOString(),
-        })
         toast.success(`已兑换「${item.name}」`)
         setRedeemTarget(null)
       },
@@ -55,31 +44,37 @@ function Mall() {
             void mallQuery.refetch()
           }}
         />
-      ) : overview && overview.items.length > 0 ? (
+      ) : overview ? (
         <>
           <MallBalanceCard profile={overview.profile} />
 
-          <ul aria-label="可兑换好物" className="grid grid-cols-2 gap-3">
-            {overview.items.map((item) => (
-              <MallItemCard
-                key={item.id}
-                item={item}
-                affordable={overview.profile.points >= item.points}
-                onRedeem={(next) => setRedeemTarget(next)}
-              />
-            ))}
-          </ul>
+          {overview.items.length > 0 ? (
+            <>
+              <ul aria-label="可兑换好物" className="grid grid-cols-2 gap-3">
+                {overview.items.map((item) => (
+                  <MallItemCard
+                    key={item.id}
+                    item={item}
+                    affordable={overview.profile.points >= item.points}
+                    onRedeem={(next) => setRedeemTarget(next)}
+                  />
+                ))}
+              </ul>
 
-          {redeemTarget && (
-            <MallRedeemDialog
-              item={redeemTarget}
-              balance={overview.profile.points}
-              isPending={redeemMutation.isPending}
-              onCancel={() => {
-                if (!redeemMutation.isPending) setRedeemTarget(null)
-              }}
-              onConfirm={handleConfirmRedeem}
-            />
+              {redeemTarget && (
+                <MallRedeemDialog
+                  item={redeemTarget}
+                  balance={overview.profile.points}
+                  isPending={redeemMutation.isPending}
+                  onCancel={() => {
+                    if (!redeemMutation.isPending) setRedeemTarget(null)
+                  }}
+                  onConfirm={handleConfirmRedeem}
+                />
+              )}
+            </>
+          ) : (
+            <MallEmpty />
           )}
         </>
       ) : (

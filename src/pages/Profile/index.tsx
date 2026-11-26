@@ -17,14 +17,15 @@ import { ProfileStats } from '@/features/profile/components/ProfileStats'
 import { RedeemedGiftList } from '@/features/profile/components/RedeemedGiftList'
 import { WeeklyFocusCard } from '@/features/profile/components/WeeklyFocusCard'
 import { getProfileAvatar } from '@/features/profile/constants'
-import { useProfileStore } from '@/features/profile/store/useProfileStore'
+import { useRedemptionsQuery } from '@/hooks/useMall'
 
 function Profile() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
-  const redeemedGifts = useProfileStore((state) => state.redeemedGifts)
+  const redemptionsQuery = useRedemptionsQuery()
+  const redeemedGifts = redemptionsQuery.data ?? []
   const updateProfile = useUpdateProfileMutation()
   const [editing, setEditing] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -72,7 +73,14 @@ function Profile() {
 
       <WeeklyFocusCard />
 
-      <RedeemedGiftList gifts={redeemedGifts} />
+      <RedeemedGiftList
+        gifts={redeemedGifts}
+        isPending={redemptionsQuery.isPending}
+        isError={redemptionsQuery.isError}
+        onRetry={() => {
+          void redemptionsQuery.refetch()
+        }}
+      />
 
       <button
         type="button"
