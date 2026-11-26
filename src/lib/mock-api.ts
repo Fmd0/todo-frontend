@@ -8,7 +8,7 @@ const LATENCY_MS = 600
 /** 标题包含该关键词时接口必定失败，用于演示失败提示 */
 const FAILURE_KEYWORD = '失败'
 
-/** 任务库按 owner 隔离：访客和每个登录用户都有自己的数据 */
+/** 访客本地任务库；登录用户的任务由任务后端保存 */
 const dbs: Record<string, Todo[]> = {}
 let sequence = 0
 

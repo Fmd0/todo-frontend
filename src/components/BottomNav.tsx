@@ -1,12 +1,11 @@
 import { useState, type ComponentType, type MouseEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
-import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { GuestLoginButton } from '@/features/auth/components/GuestLoginButton'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { useFocusLeave } from '@/features/focus/useFocusLeave'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { getProfileAvatar } from '@/features/profile/constants'
-import { useSettleTodoFocus } from '@/hooks/useTodos'
 import { cn } from '@/lib/utils'
 import {
   FocusNavIcon,
@@ -34,9 +33,8 @@ function BottomNav() {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const focusStatus = useFocusSessionStore((state) => state.status)
-  const pauseFocus = useFocusSessionStore((state) => state.pause)
+  const leaveFocus = useFocusLeave()
   const avatar = getProfileAvatar(user?.avatarId ?? 'octopus')
-  const { mutate: settleTodoFocus } = useSettleTodoFocus()
   const [pendingTo, setPendingTo] = useState<string | null>(null)
 
   function handleNavClick(
@@ -56,21 +54,7 @@ function BottomNav() {
   function handleConfirmLeave(): void {
     if (!pendingTo) return
 
-    const settlement = pauseFocus()
-    if (settlement && (settlement.elapsedSeconds > 0 || settlement.complete)) {
-      settleTodoFocus(
-        {
-          id: settlement.taskId,
-          elapsedSeconds: settlement.elapsedSeconds,
-          completed: settlement.complete,
-        },
-        {
-          onError: () => toast.error('专注时间保存失败'),
-        },
-      )
-    }
-
-    toast('专注已暂停')
+    leaveFocus()
     const nextPath = pendingTo
     setPendingTo(null)
     navigate(nextPath)

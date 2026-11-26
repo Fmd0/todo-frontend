@@ -1,16 +1,19 @@
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
-import { useSettleTodoFocus } from '@/hooks/useTodos'
+import { useSettleGuestTodoFocus } from '@/hooks/useTodos'
+import { TOAST_MESSAGES } from '@/lib/constants'
 import type { CompletedTaskNotice, FocusSettlement } from '@/types/focus'
 
-/** 专注结算：暂停 / 结束 / 计时完成时写入任务，并在任务完成时切换回准备态 */
+/** 专注结算：访客写入本地任务库，登录用户的专注接口尚未接入，只做提示 */
 export function useFocusSettlement(): {
   completedTask: CompletedTaskNotice | null
   handleSettlement: (settlement: FocusSettlement | null) => void
   clearCompletedTask: () => void
 } {
-  const { mutate: settleTodoFocus } = useSettleTodoFocus()
+  const user = useAuthStore((state) => state.user)
+  const { mutate: settleGuestTodoFocus } = useSettleGuestTodoFocus()
   const stop = useFocusSessionStore((state) => state.stop)
   const [completedTask, setCompletedTask] =
     useState<CompletedTaskNotice | null>(null)
@@ -20,7 +23,13 @@ export function useFocusSettlement(): {
       if (!settlement) return
       if (settlement.elapsedSeconds <= 0 && !settlement.complete) return
 
-      settleTodoFocus(
+      if (user) {
+        toast(TOAST_MESSAGES.focusUnavailable)
+        if (settlement.complete) stop()
+        return
+      }
+
+      settleGuestTodoFocus(
         {
           id: settlement.taskId,
           elapsedSeconds: settlement.elapsedSeconds,
@@ -39,7 +48,7 @@ export function useFocusSettlement(): {
         stop()
       }
     },
-    [settleTodoFocus, stop],
+    [settleGuestTodoFocus, stop, user],
   )
 
   return {

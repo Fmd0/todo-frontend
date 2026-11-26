@@ -31,6 +31,7 @@ function TaskTitleInput({
       aria-label={ariaLabel}
       readOnly={readOnly}
       placeholder={placeholder}
+      maxLength={200}
       onChange={readOnly ? undefined : handlers.onChange}
       onBlur={readOnly ? undefined : handlers.onBlur}
       onCompositionStart={readOnly ? undefined : handlers.onCompositionStart}

@@ -19,8 +19,8 @@ export interface TodoDetailSheetProps {
   onPatch: (next: TodoFormPatch) => void
   onCommitTitle: (title: string) => void
   onSubmit: () => void
-  /** 编辑态点击「开始任务」：走和任务行尾按钮相同的专注入口 */
-  onStartFocus?: (todo: Todo) => void
+  /** 编辑态点击「开始任务」：先保存草稿，再由上层决定是否开始专注 */
+  onStartFocus?: () => void
   /** 关闭详细信息：新增态回到简单弹窗，编辑态直接收起表单 */
   onClose: () => void
 }
@@ -50,7 +50,7 @@ function TodoDetailSheet({
 
   function handleFooterAction(): void {
     if (isEdit && onStartFocus) {
-      onStartFocus(todo)
+      onStartFocus()
       return
     }
     onSubmit()
@@ -129,6 +129,7 @@ function TodoDetailSheet({
             aria-label="任务备注"
             readOnly={isReadOnly}
             placeholder={isReadOnly ? '暂无备注' : '在此输入笔记........'}
+            maxLength={2000}
             onChange={
               isReadOnly
                 ? undefined

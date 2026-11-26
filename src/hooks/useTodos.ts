@@ -6,16 +6,22 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query'
-import { GUEST_OWNER } from '@/lib/constants'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import {
-  createTodo,
-  deleteTodo,
-  fetchTodos,
-  settleTodoFocus,
-  updateTodo,
-} from '../lib/mock-api'
-import type { Todo, TodoDraft, TodoPatch } from '../types/todo'
+  createTask,
+  deleteTask,
+  fetchTasks,
+  updateTask,
+} from '@/features/todos/api'
+import { GUEST_OWNER } from '@/lib/constants'
+import {
+  createTodo as createGuestTodo,
+  deleteTodo as deleteGuestTodo,
+  fetchTodos as fetchGuestTodos,
+  settleTodoFocus as settleGuestTodoFocus,
+  updateTodo as updateGuestTodo,
+} from '@/lib/mock-api'
+import type { Todo, TodoDraft } from '@/types/todo'
 
 export const TODO_QUERY_ROOT = 'todos'
 
@@ -25,44 +31,61 @@ export const todoQueryKeys = {
     [TODO_QUERY_ROOT, owner, date] as const,
 }
 
+interface TaskSource {
+  /** 查询缓存隔离键：登录用户用 user.id，访客用固定 key */
+  owner: string
+  /** 有令牌才走任务后端，否则继续用本地访客任务库 */
+  accessToken: string | null
+}
+
+function useTaskSource(): TaskSource {
+  const user = useAuthStore((state) => state.user)
+  const accessToken = useAuthStore((state) => state.accessToken)
+  if (user && accessToken) return { owner: user.id, accessToken }
+  return { owner: GUEST_OWNER, accessToken: null }
+}
+
 function invalidateTodos(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: todoQueryKeys.all })
 }
 
-/** 未登录时使用访客库，登录后使用当前用户自己的库 */
-function useTodoOwner(): string {
-  const user = useAuthStore((state) => state.user)
-  return user?.id ?? GUEST_OWNER
-}
-
 export function useTodosQuery(date: string): UseQueryResult<Todo[], Error> {
-  const owner = useTodoOwner()
+  const { owner, accessToken } = useTaskSource()
   return useQuery({
     queryKey: todoQueryKeys.byDate(owner, date),
-    queryFn: () => fetchTodos(owner, date),
+    queryFn: () =>
+      accessToken
+        ? fetchTasks(accessToken, date)
+        : fetchGuestTodos(GUEST_OWNER, date),
   })
 }
 
 export function useCreateTodo(): UseMutationResult<Todo, Error, TodoDraft> {
   const queryClient = useQueryClient()
-  const owner = useTodoOwner()
+  const { accessToken } = useTaskSource()
   return useMutation({
-    mutationFn: (draft: TodoDraft) => createTodo(owner, draft),
+    mutationFn: (draft: TodoDraft) =>
+      accessToken
+        ? createTask(accessToken, draft)
+        : createGuestTodo(GUEST_OWNER, draft),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
 
 export interface UpdateTodoInput {
   id: string
-  patch: TodoPatch
+  /** 编辑接口按全量快照提交 */
+  draft: TodoDraft
 }
 
 export function useUpdateTodo(): UseMutationResult<Todo, Error, UpdateTodoInput> {
   const queryClient = useQueryClient()
-  const owner = useTodoOwner()
+  const { accessToken } = useTaskSource()
   return useMutation({
-    mutationFn: ({ id, patch }: UpdateTodoInput) =>
-      updateTodo(owner, id, patch),
+    mutationFn: ({ id, draft }: UpdateTodoInput) =>
+      accessToken
+        ? updateTask(accessToken, id, draft)
+        : updateGuestTodo(GUEST_OWNER, id, draft),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
@@ -73,26 +96,28 @@ export interface SettleTodoFocusInput {
   completed: boolean
 }
 
-/** 专注暂停 / 结束后，把本次新增时长结算到任务 */
-export function useSettleTodoFocus(): UseMutationResult<
+/** 仅访客使用：登录用户的专注结算接口尚未接入，不在任务接口里写这两个字段 */
+export function useSettleGuestTodoFocus(): UseMutationResult<
   Todo,
   Error,
   SettleTodoFocusInput
 > {
   const queryClient = useQueryClient()
-  const owner = useTodoOwner()
   return useMutation({
     mutationFn: ({ id, elapsedSeconds, completed }: SettleTodoFocusInput) =>
-      settleTodoFocus(owner, id, elapsedSeconds, completed),
+      settleGuestTodoFocus(GUEST_OWNER, id, elapsedSeconds, completed),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }
 
 export function useDeleteTodo(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient()
-  const owner = useTodoOwner()
+  const { accessToken } = useTaskSource()
   return useMutation({
-    mutationFn: (id: string) => deleteTodo(owner, id),
+    mutationFn: (id: string) =>
+      accessToken
+        ? deleteTask(accessToken, id)
+        : deleteGuestTodo(GUEST_OWNER, id),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }

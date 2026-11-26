@@ -32,13 +32,21 @@ function AddTodoSheet({
 }: AddTodoSheetProps) {
   const closeForm = useTodoModalStore((state) => state.closeForm)
   const [detailOpen, setDetailOpen] = useState(false)
-  const { values, isEdit, isPending, canSubmit, patch, commitTitle, submit } =
-    useTodoForm({
-      mode,
-      todo,
-      defaultTimeType,
-      date,
-    })
+  const {
+    values,
+    isEdit,
+    isPending,
+    canSubmit,
+    patch,
+    commitTitle,
+    submit,
+    saveAndStartFocus,
+  } = useTodoForm({
+    mode,
+    todo,
+    defaultTimeType,
+    date,
+  })
 
   const detail = (
     <TodoDetailSheet
@@ -51,7 +59,10 @@ function AddTodoSheet({
       onPatch={patch}
       onCommitTitle={commitTitle}
       onSubmit={submit}
-      onStartFocus={onStartFocus}
+      // 编辑态点「开始任务」先保存当前草稿，再用保存后的任务进入专注
+      onStartFocus={
+        onStartFocus ? () => saveAndStartFocus(onStartFocus) : undefined
+      }
       // 编辑态是顶层入口，关闭直接收起表单；新增态回到下面的简单弹窗
       onClose={isEdit ? closeForm : () => setDetailOpen(false)}
     />

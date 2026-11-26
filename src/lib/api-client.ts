@@ -36,6 +36,17 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+type UnauthorizedHandler = () => void
+
+let unauthorizedHandler: UnauthorizedHandler | null = null
+
+/** 注册全局 401 处理：携带令牌的请求被判失效时清理登录态 */
+export function setUnauthorizedHandler(
+  handler: UnauthorizedHandler | null,
+): void {
+  unauthorizedHandler = handler
+}
+
 interface ErrorEnvelope {
   error: {
     code: string
@@ -107,6 +118,9 @@ export async function apiRequest<T>(
   const payload = await readJson(response)
 
   if (!response.ok) {
+    // 只有带令牌的请求才有「登录态失效」的含义；登录失败的 401 不清理会话
+    if (response.status === 401 && token) unauthorizedHandler?.()
+
     if (isErrorEnvelope(payload)) {
       throw new ApiError({
         status: response.status,

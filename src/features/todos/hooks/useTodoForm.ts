@@ -5,6 +5,7 @@ import { TOAST_MESSAGES } from '@/lib/constants'
 import type { TaskIconTone, TimeType, Todo, TodoDraft } from '@/types/todo'
 import { DEFAULT_DURATION_MINUTES } from '../constants'
 import { suggestIconTone, suggestTaskIcon } from '../taskIcons'
+import { buildTodoDraft, hasTodoChanges } from '../todoDraft'
 import { useTodoModalStore } from '../store/useTodoModalStore'
 
 export interface TodoFormValues {
@@ -35,6 +36,8 @@ export interface UseTodoFormResult {
   patch: (next: TodoFormPatch) => void
   commitTitle: (title: string) => void
   submit: () => void
+  /** 编辑态：先保存当前草稿，再用保存后的任务开始专注 */
+  saveAndStartFocus: (onStarted: (todo: Todo) => void) => void
 }
 
 /** 新增 / 编辑共用的表单状态与提交逻辑，简单弹窗和详细信息弹窗共享同一份草稿 */
@@ -98,32 +101,22 @@ export function useTodoForm({
     })
   }
 
+  function buildDraft(): TodoDraft | null {
+    return buildTodoDraft(values, {
+      isEdit,
+      emojiManuallySet: iconManuallySetRef.current,
+      iconToneManuallySet: iconToneManuallySetRef.current,
+    })
+  }
+
   function submit(): void {
-    const title = values.title.trim()
-    if (!title || isPending) return
-
-    const emoji =
-      !isEdit && !iconManuallySetRef.current
-        ? suggestTaskIcon(title)
-        : values.emoji || suggestTaskIcon(title)
-    const iconTone =
-      !isEdit && !iconToneManuallySetRef.current
-        ? suggestIconTone(emoji)
-        : values.iconTone
-
-    const draft: TodoDraft = {
-      title,
-      timeType: values.timeType,
-      durationMinutes: values.durationMinutes,
-      notes: values.notes.trim() || undefined,
-      date: values.date,
-      emoji,
-      iconTone,
-    }
+    if (isPending) return
+    const draft = buildDraft()
+    if (!draft) return
 
     if (isEdit && todo) {
       updateMutation.mutate(
-        { id: todo.id, patch: draft },
+        { id: todo.id, draft },
         {
           onSuccess: () => {
             toast.success(TOAST_MESSAGES.updateSuccess)
@@ -148,6 +141,31 @@ export function useTodoForm({
     })
   }
 
+  function saveAndStartFocus(onStarted: (saved: Todo) => void): void {
+    if (!isEdit || !todo || isPending) return
+
+    // 没有实际修改就不发多余的 PUT，直接用当前快照开始
+    if (!hasTodoChanges(values, todo)) {
+      onStarted(todo)
+      return
+    }
+
+    const draft = buildDraft()
+    if (!draft) return
+
+    updateMutation.mutate(
+      { id: todo.id, draft },
+      {
+        onSuccess: (saved) => {
+          onStarted(saved)
+        },
+        onError: () => {
+          toast.error(TOAST_MESSAGES.updateFailure)
+        },
+      },
+    )
+  }
+
   return {
     values,
     isEdit,
@@ -156,5 +174,6 @@ export function useTodoForm({
     patch,
     commitTitle,
     submit,
+    saveAndStartFocus,
   }
 }
