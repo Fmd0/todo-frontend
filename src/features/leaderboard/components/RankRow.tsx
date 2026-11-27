@@ -20,15 +20,11 @@ function RankRow({ entry }: RankRowProps) {
         {entry.rank}
       </span>
 
-      <UserAvatar
-        emoji={entry.avatarEmoji}
-        tone={entry.avatarTone}
-        size="sm"
-      />
+      <UserAvatar avatarId={entry.avatarId} size="sm" />
 
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <span className="truncate text-[15px] leading-tight font-semibold text-ink">
-          {entry.name}
+          {entry.nickname}
         </span>
         {entry.isCurrentUser && (
           <span className="shrink-0 rounded-full bg-focus-track px-1.5 py-0.5 text-[10px] font-semibold text-focus-arrow">

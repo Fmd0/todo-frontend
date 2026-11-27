@@ -27,7 +27,7 @@ function MyRankCard({ entry, previousEntry }: MyRankCardProps) {
       <div className="min-w-0 flex-1">
         <p className="text-[11px] leading-none text-ink-muted">我的排名</p>
         <p className="mt-1 truncate text-[16px] leading-tight font-bold text-ink-strong">
-          第 {entry.rank} 名 · {entry.name}
+          第 {entry.rank} 名 · {entry.nickname}
         </p>
         <p className="mt-1 truncate text-[11px] leading-none text-ink-muted">
           {gapText}

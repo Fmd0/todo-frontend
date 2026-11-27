@@ -1,12 +1,5 @@
+import { getProfileAvatar } from '@/features/profile/constants'
 import { cn } from '@/lib/utils'
-import type { AvatarTone } from '@/types/leaderboard'
-
-const TONE_CLASS: Record<AvatarTone, string> = {
-  morning: 'bg-pill-morning',
-  afternoon: 'bg-pill-afternoon',
-  evening: 'bg-pill-evening',
-  anytime: 'bg-pill-anytime',
-}
 
 const SIZE_CLASS = {
   sm: 'size-9 text-[19px]',
@@ -18,30 +11,30 @@ const SIZE_CLASS = {
 export type AvatarSize = keyof typeof SIZE_CLASS
 
 export interface UserAvatarProps {
-  emoji: string
-  tone: AvatarTone
+  avatarId: string
   size?: AvatarSize
   className?: string
 }
 
-/** 榜单用户头像：emoji + 分类色圆底，和任务卡片的图标语言保持一致 */
+/** 榜单用户头像：用预置 avatarId 映射 emoji 与底色 */
 function UserAvatar({
-  emoji,
-  tone,
+  avatarId,
   size = 'md',
   className,
 }: UserAvatarProps) {
+  const avatar = getProfileAvatar(avatarId)
+
   return (
     <span
       aria-hidden="true"
       className={cn(
         'grid shrink-0 place-items-center rounded-full',
-        TONE_CLASS[tone],
+        avatar.toneClass,
         SIZE_CLASS[size],
         className,
       )}
     >
-      {emoji}
+      {avatar.emoji}
     </span>
   )
 }

@@ -16,7 +16,7 @@ function LeaderboardList({ entries }: LeaderboardListProps) {
       className="divide-y divide-line overflow-hidden rounded-[24px] bg-surface shadow-[0_8px_24px_-16px_rgba(24,20,40,0.3)]"
     >
       {rest.map((entry) => (
-        <RankRow key={entry.id} entry={entry} />
+        <RankRow key={entry.userId} entry={entry} />
       ))}
     </ol>
   )

@@ -53,7 +53,7 @@ function Podium({ entries }: PodiumProps) {
           const style = PODIUM_STYLES[index]
           return (
             <li
-              key={entry.id}
+              key={entry.userId}
               className={cn(
                 'flex min-w-0 flex-1 flex-col items-center',
                 style.order,
@@ -73,8 +73,7 @@ function Podium({ entries }: PodiumProps) {
                 )}
               >
                 <UserAvatar
-                  emoji={entry.avatarEmoji}
-                  tone={entry.avatarTone}
+                  avatarId={entry.avatarId}
                   size={style.avatarSize}
                 />
                 <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-ink-strong text-[11px] font-bold tabular-nums text-surface ring-2 ring-surface">
@@ -83,7 +82,7 @@ function Podium({ entries }: PodiumProps) {
               </span>
 
               <span className="mt-2.5 flex max-w-full items-center gap-1 text-[14px] font-semibold text-ink">
-                <span className="truncate">{entry.name}</span>
+                <span className="truncate">{entry.nickname}</span>
                 {entry.isCurrentUser && (
                   <span className="shrink-0 rounded-full bg-focus-track px-1.5 py-0.5 text-[10px] font-semibold text-focus-arrow">
                     我
