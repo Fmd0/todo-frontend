@@ -13,7 +13,7 @@ export interface Credentials {
 
 type SignInResult = UseMutationResult<AuthSession, Error, Credentials>
 
-/** 登录 / 注册成功后的统一处理：丢弃访客任务、停止专注、写入登录态 */
+/** 登录 / 注册成功后的统一处理：丢弃访客任务、重置专注、写入登录态 */
 function useSignInMutation(
   mutationFn: (credentials: Credentials) => Promise<AuthSession>,
 ): SignInResult {
@@ -21,7 +21,7 @@ function useSignInMutation(
     mutationFn,
     onSuccess: (session) => {
       resetGuestTodos()
-      useFocusSessionStore.getState().stop()
+      useFocusSessionStore.getState().reset()
       useAuthStore.getState().setSession(session)
     },
   })

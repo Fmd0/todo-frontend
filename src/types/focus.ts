@@ -1,8 +1,23 @@
 import type { TaskIconTone } from './todo'
 
-/** 专注会话状态 */
-
+/** 前端专注页状态 */
 export type FocusSessionStatus = 'idle' | 'running' | 'paused'
+
+/** 服务端会话状态 */
+export type FocusServerStatus =
+  | 'running'
+  | 'paused'
+  | 'completed'
+  | 'terminated'
+  | 'timeout'
+
+/** 服务端结束原因 */
+export type FocusEndReason =
+  | 'normal'
+  | 'user_terminated'
+  | 'new_session'
+  | 'task_deleted'
+  | 'heartbeat_timeout'
 
 /** 从任务进入专注时携带的快照 */
 export interface FocusTaskInput {
@@ -18,15 +33,18 @@ export interface FocusTask extends FocusTaskInput {
   completed: boolean
 }
 
-/** 一次结算的产物，由调用方写入任务接口 */
-export interface FocusSettlement {
-  taskId: string
-  taskTitle: string
-  elapsedSeconds: number
-  /** 结算后任务累计已专注秒数 */
-  focusedSeconds: number
-  /** 是否因计时结束而需要把任务标记为完成 */
-  complete: boolean
+/** 服务端专注会话对象 */
+export interface FocusSession {
+  id: string
+  taskId: string | null
+  status: FocusServerStatus
+  plannedSeconds: number
+  accumulatedSeconds: number
+  taskCompleted: boolean
+  startedAt: string
+  endedAt: string | null
+  endReason: FocusEndReason | null
+  serverTime: string
 }
 
 /** 任务完成弹窗需要展示的信息 */

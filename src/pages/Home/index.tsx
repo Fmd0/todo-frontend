@@ -6,6 +6,8 @@ import {
 } from 'react-router'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { notifyFocusError } from '@/features/focus/focusErrors'
+import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { AddTodoSheet } from '@/features/todos/components/AddTodoSheet'
 import { DeleteConfirmDialog } from '@/features/todos/components/DeleteConfirmDialog'
 import { HomeHeader } from '@/features/todos/components/HomeHeader'
@@ -14,7 +16,6 @@ import { TodoCategoryList } from '@/features/todos/components/TodoCategoryList'
 import { WeekStrip } from '@/features/todos/components/WeekStrip'
 import { DEFAULT_TIME_TYPE } from '@/features/todos/constants'
 import { useTodoModalStore } from '@/features/todos/store/useTodoModalStore'
-import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { useTodosQuery } from '@/hooks/useTodos'
 import { fromDateKey, toDateKey } from '@/lib/format'
 import type { TimeType, Todo } from '@/types/todo'
@@ -33,6 +34,7 @@ function Home() {
   const startTaskFocus = useFocusSessionStore((state) => state.startTaskFocus)
 
   const [focusTodo, setFocusTodo] = useState<Todo | null>(null)
+  const [startingFocus, setStartingFocus] = useState(false)
   const [loginPromptOpen, setLoginPromptOpen] = useState(false)
 
   const actionTodo = useTodoModalStore((state) => state.actionTodo)
@@ -67,20 +69,28 @@ function Home() {
     setFocusTodo(todo)
   }
 
-  function handleConfirmStartFocus(): void {
-    if (!focusTodo) return
+  async function handleConfirmStartFocus(): Promise<void> {
+    if (!focusTodo || startingFocus) return
 
-    startTaskFocus({
-      id: focusTodo.id,
-      title: focusTodo.title,
-      emoji: focusTodo.emoji,
-      iconTone: focusTodo.iconTone,
-      durationMinutes: focusTodo.durationMinutes,
-      focusedSeconds: focusTodo.focusedSeconds,
-    })
-    setFocusTodo(null)
-    closeForm()
-    navigate('/focus')
+    setStartingFocus(true)
+    try {
+      await startTaskFocus({
+        id: focusTodo.id,
+        title: focusTodo.title,
+        emoji: focusTodo.emoji,
+        iconTone: focusTodo.iconTone,
+        durationMinutes: focusTodo.durationMinutes,
+        focusedSeconds: focusTodo.focusedSeconds,
+      })
+      setFocusTodo(null)
+      closeForm()
+      navigate('/focus')
+    } catch (error) {
+      notifyFocusError(error, '开始专注失败')
+      void todosQuery.refetch()
+    } finally {
+      setStartingFocus(false)
+    }
   }
 
   return (
@@ -148,7 +158,10 @@ function Home() {
           description={`接下来会进入专注模式，专心做「${focusTodo.title}」。`}
           cancelLabel="再想想"
           confirmLabel="开始专注"
-          onCancel={() => setFocusTodo(null)}
+          isPending={startingFocus}
+          onCancel={() => {
+            if (!startingFocus) setFocusTodo(null)
+          }}
           onConfirm={handleConfirmStartFocus}
         />
       )}

@@ -126,29 +126,6 @@ export async function updateTodo(
   return { ...updated }
 }
 
-/** 结算一次专注：累计专注秒数，计时结束时同时标记完成 */
-export async function settleTodoFocus(
-  owner: string,
-  id: string,
-  elapsedSeconds: number,
-  completed: boolean,
-): Promise<Todo> {
-  await delay()
-  const current = getDb(owner).find((todo) => todo.id === id)
-  if (!current) {
-    throw new Error('任务不存在')
-  }
-
-  const updated: Todo = {
-    ...current,
-    focusedSeconds:
-      current.focusedSeconds + Math.max(0, Math.round(elapsedSeconds)),
-    completed: completed || current.completed,
-  }
-  dbs[owner] = getDb(owner).map((todo) => (todo.id === id ? updated : todo))
-  return { ...updated }
-}
-
 export async function deleteTodo(owner: string, id: string): Promise<void> {
   await delay()
   if (!getDb(owner).some((todo) => todo.id === id)) {

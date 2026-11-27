@@ -1,16 +1,21 @@
-import { TimerReset } from 'lucide-react'
+import { LoaderCircle, TimerReset } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { useEffect, useState } from 'react'
 import { FocusRingInput } from '@/features/focus/components/FocusRingInput'
 import { FocusSessionVisual } from '@/features/focus/components/FocusSessionVisual'
 import { FocusTaskCard } from '@/features/focus/components/FocusTaskCard'
 import { TaskCompleteDialog } from '@/features/focus/components/TaskCompleteDialog'
 import {
-  formatFocusClock,
-  formatFocusCountdown,
-} from '@/features/focus/focusFormat'
+  isFocusNotCompleteError,
+  notifyFocusError,
+} from '@/features/focus/focusErrors'
+import { formatFocusClock, formatFocusCountdown } from '@/features/focus/focusFormat'
+import { useFocusHeartbeat } from '@/features/focus/useFocusHeartbeat'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
-import { useFocusSettlement } from '@/features/focus/useFocusSettlement'
+import { todoQueryKeys } from '@/hooks/useTodos'
+import type { FocusSession } from '@/types/focus'
 
 const DEFAULT_MINUTES = 15
 
@@ -18,8 +23,8 @@ const DEFAULT_MINUTES = 15
 function Focus() {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES)
   const [confirmingEnd, setConfirmingEnd] = useState(false)
-  const { completedTask, handleSettlement, clearCompletedTask } =
-    useFocusSettlement()
+  const queryClient = useQueryClient()
+  useFocusHeartbeat()
 
   const status = useFocusSessionStore((state) => state.status)
   const task = useFocusSessionStore((state) => state.task)
@@ -27,26 +32,88 @@ function Focus() {
   const totalMs = useFocusSessionStore((state) => state.totalMs)
   const startedAt = useFocusSessionStore((state) => state.startedAt)
   const endsAt = useFocusSessionStore((state) => state.endsAt)
+  const serverOffsetMs = useFocusSessionStore((state) => state.serverOffsetMs)
+  const isBusy = useFocusSessionStore((state) => state.isBusy)
+  const completedTask = useFocusSessionStore((state) => state.completedTask)
   const startFreeFocus = useFocusSessionStore((state) => state.startFreeFocus)
   const updateRemaining = useFocusSessionStore((state) => state.updateRemaining)
   const pause = useFocusSessionStore((state) => state.pause)
   const resume = useFocusSessionStore((state) => state.resume)
-  const stop = useFocusSessionStore((state) => state.stop)
+  const terminate = useFocusSessionStore((state) => state.terminate)
   const complete = useFocusSessionStore((state) => state.complete)
+  const sendHeartbeat = useFocusSessionStore((state) => state.sendHeartbeat)
+  const clearCompletedTask = useFocusSessionStore(
+    (state) => state.clearCompletedTask,
+  )
+
+  const invalidateTasks = useCallback((): void => {
+    void queryClient.invalidateQueries({ queryKey: todoQueryKeys.all })
+  }, [queryClient])
+
+  const notifySessionResult = useCallback(
+    (
+      session: FocusSession | null,
+      action: 'pause' | 'resume' | 'terminate' | 'complete',
+    ): void => {
+      if (!session) return
+
+      if (session.status === 'completed') {
+        // taskCompleted = true 时由完成弹窗提示，避免重复
+        if (!session.taskCompleted) toast.success('本次专注已完成')
+        return
+      }
+      if (session.status === 'timeout') {
+        toast.error('专注已超时，已结束')
+        return
+      }
+      if (session.status === 'terminated') {
+        if (session.endReason === 'task_deleted') {
+          toast.error('任务已被删除，专注已结束')
+        } else if (session.endReason === 'new_session') {
+          toast('当前专注已被新的专注替代')
+        } else if (action === 'terminate' && !session.taskCompleted) {
+          toast('已结束专注')
+        }
+      }
+    },
+    [],
+  )
+
+  const handleCountdownComplete = useCallback(async (): Promise<void> => {
+    try {
+      const session = await complete()
+      if (session?.taskId) invalidateTasks()
+      notifySessionResult(session, 'complete')
+    } catch (error) {
+      if (isFocusNotCompleteError(error)) {
+        toast('专注时间未完成，请继续专注')
+      } else {
+        notifyFocusError(error, '完成专注失败')
+      }
+      // 与服务端重新对齐剩余时间，避免本地倒计时提前归零后卡住
+      try {
+        await sendHeartbeat()
+      } catch {
+        // 保持当前界面，用户仍可暂停或结束
+      }
+    }
+  }, [complete, invalidateTasks, notifySessionResult, sendHeartbeat])
 
   useEffect(() => {
     if (status !== 'running' || endsAt === null) return
 
+    const deadline = endsAt
+    const offset = serverOffsetMs
     let frame = 0
+    let completing = false
+
     function tick(): void {
-      const left = Math.max(0, (endsAt ?? 0) - Date.now())
+      const left = Math.max(0, deadline - (Date.now() + offset))
       updateRemaining(left)
       if (left === 0) {
-        const settlement = complete()
-        if (settlement) {
-          handleSettlement(settlement)
-        } else {
-          stop()
+        if (!completing) {
+          completing = true
+          void handleCountdownComplete()
         }
         return
       }
@@ -55,7 +122,13 @@ function Focus() {
 
     tick()
     return () => window.cancelAnimationFrame(frame)
-  }, [status, endsAt, updateRemaining, complete, handleSettlement, stop])
+  }, [
+    status,
+    endsAt,
+    serverOffsetMs,
+    updateRemaining,
+    handleCountdownComplete,
+  ])
 
   const isActive = status !== 'idle'
   const progress =
@@ -63,21 +136,47 @@ function Focus() {
       ? Math.min(1, Math.max(0, (totalMs - remainingMs) / totalMs))
       : 0
 
-  function handleStart(): void {
-    startFreeFocus(minutes)
+  async function handleStart(): Promise<void> {
+    if (isBusy) return
+    try {
+      await startFreeFocus(minutes)
+    } catch (error) {
+      notifyFocusError(error, '开始专注失败')
+    }
   }
 
-  function handleEnd(): void {
-    handleSettlement(stop())
+  async function handleEnd(): Promise<void> {
+    if (isBusy) return
+    try {
+      const session = await terminate()
+      if (session?.taskId) invalidateTasks()
+      notifySessionResult(session, 'terminate')
+    } catch (error) {
+      notifyFocusError(error, '结束专注失败')
+    }
   }
 
-  function togglePause(): void {
+  async function togglePause(): Promise<void> {
+    if (isBusy) return
+
     if (status === 'running') {
-      handleSettlement(pause())
+      try {
+        const session = await pause()
+        if (session?.taskId) invalidateTasks()
+        notifySessionResult(session, 'pause')
+      } catch (error) {
+        notifyFocusError(error, '暂停失败')
+      }
       return
     }
+
     if (status === 'paused' && remainingMs > 0) {
-      resume()
+      try {
+        const session = await resume()
+        notifySessionResult(session, 'resume')
+      } catch (error) {
+        notifyFocusError(error, '继续失败')
+      }
     }
   }
 
@@ -86,8 +185,9 @@ function Focus() {
       {isActive && (
         <button
           type="button"
+          disabled={isBusy}
           onClick={() => setConfirmingEnd(true)}
-          className="absolute top-3 right-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-4 text-[16px] font-medium text-ink-strong shadow-[0_6px_16px_-10px_rgba(24,20,40,0.28)]"
+          className="absolute top-3 right-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-4 text-[16px] font-medium text-ink-strong shadow-[0_6px_16px_-10px_rgba(24,20,40,0.28)] disabled:opacity-50"
         >
           <TimerReset className="size-5" aria-hidden="true" />
           结束
@@ -116,14 +216,23 @@ function Focus() {
 
           <button
             type="button"
-            onClick={handleStart}
-            className="mt-[18px] inline-flex h-12 w-[124px] items-center justify-center gap-2 rounded-full bg-focus-button text-[19px] font-semibold text-ink-strong transition-[filter] hover:brightness-[0.98] active:scale-[0.98]"
+            onClick={() => {
+              void handleStart()
+            }}
+            disabled={isBusy}
+            className="mt-[18px] inline-flex h-12 w-[124px] items-center justify-center gap-2 rounded-full bg-focus-button text-[19px] font-semibold text-ink-strong transition-[filter] hover:brightness-[0.98] disabled:opacity-60 active:scale-[0.98]"
           >
-            开始
-            <span
-              aria-hidden="true"
-              className="mt-0.5 size-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-ink-strong"
-            />
+            {isBusy ? (
+              <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <>
+                开始
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 size-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-ink-strong"
+                />
+              </>
+            )}
           </button>
         </>
       ) : (
@@ -146,8 +255,10 @@ function Focus() {
           <div className="mt-[24px] flex items-center justify-center">
             <button
               type="button"
-              onClick={togglePause}
-              disabled={status === 'paused' && remainingMs === 0}
+              onClick={() => {
+                void togglePause()
+              }}
+              disabled={isBusy || (status === 'paused' && remainingMs === 0)}
               aria-label={status === 'running' ? '暂停专注' : '继续专注'}
               className="grid h-12 w-20 place-items-center rounded-full bg-ink-strong text-surface transition-opacity disabled:opacity-40"
             >
@@ -171,7 +282,7 @@ function Focus() {
         <TaskCompleteDialog task={completedTask} onClose={clearCompletedTask} />
       )}
 
-      {confirmingEnd && (
+      {confirmingEnd && isActive && !completedTask && (
         <ConfirmDialog
           title="要结束这次专注吗？"
           description="结束后会立即结算本次专注时间，未完成的任务会保留已专注的进度。"
@@ -180,7 +291,7 @@ function Focus() {
           onCancel={() => setConfirmingEnd(false)}
           onConfirm={() => {
             setConfirmingEnd(false)
-            handleEnd()
+            void handleEnd()
           }}
         />
       )}

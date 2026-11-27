@@ -18,7 +18,6 @@ import {
   createTodo as createGuestTodo,
   deleteTodo as deleteGuestTodo,
   fetchTodos as fetchGuestTodos,
-  settleTodoFocus as settleGuestTodoFocus,
   updateTodo as updateGuestTodo,
 } from '@/lib/mock-api'
 import type { Todo, TodoDraft } from '@/types/todo'
@@ -86,26 +85,6 @@ export function useUpdateTodo(): UseMutationResult<Todo, Error, UpdateTodoInput>
       accessToken
         ? updateTask(accessToken, id, draft)
         : updateGuestTodo(GUEST_OWNER, id, draft),
-    onSuccess: () => invalidateTodos(queryClient),
-  })
-}
-
-export interface SettleTodoFocusInput {
-  id: string
-  elapsedSeconds: number
-  completed: boolean
-}
-
-/** 仅访客使用：登录用户的专注结算接口尚未接入，不在任务接口里写这两个字段 */
-export function useSettleGuestTodoFocus(): UseMutationResult<
-  Todo,
-  Error,
-  SettleTodoFocusInput
-> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, elapsedSeconds, completed }: SettleTodoFocusInput) =>
-      settleGuestTodoFocus(GUEST_OWNER, id, elapsedSeconds, completed),
     onSuccess: () => invalidateTodos(queryClient),
   })
 }

@@ -32,7 +32,9 @@ function Profile() {
   const [logoutOpen, setLogoutOpen] = useState(false)
 
   function handleLogout(): void {
-    useFocusSessionStore.getState().stop()
+    const focusStore = useFocusSessionStore.getState()
+    if (focusStore.sessionId) void focusStore.terminate().catch(() => {})
+    focusStore.reset()
     logout()
     queryClient.clear()
     toast('已退出登录')

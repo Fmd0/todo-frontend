@@ -54,7 +54,7 @@ function BottomNav() {
   function handleConfirmLeave(): void {
     if (!pendingTo) return
 
-    leaveFocus()
+    void leaveFocus()
     const nextPath = pendingTo
     setPendingTo(null)
     navigate(nextPath)
