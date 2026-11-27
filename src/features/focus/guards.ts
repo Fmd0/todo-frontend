@@ -1,8 +1,10 @@
 import { isRecord } from '@/lib/api-client'
 import type {
+  ActiveFocusResponse,
   FocusEndReason,
   FocusServerStatus,
   FocusSession,
+  FocusTask,
 } from '@/types/focus'
 
 const SERVER_STATUSES: readonly string[] = [
@@ -10,7 +12,6 @@ const SERVER_STATUSES: readonly string[] = [
   'paused',
   'completed',
   'terminated',
-  'timeout',
 ]
 
 const END_REASONS: readonly string[] = [
@@ -18,7 +19,14 @@ const END_REASONS: readonly string[] = [
   'user_terminated',
   'new_session',
   'task_deleted',
-  'heartbeat_timeout',
+]
+
+const ICON_TONES: readonly string[] = [
+  'morning',
+  'afternoon',
+  'evening',
+  'anytime',
+  'neutral',
 ]
 
 function isServerStatus(value: unknown): value is FocusServerStatus {
@@ -47,5 +55,30 @@ export function isFocusSession(value: unknown): value is FocusSession {
     (value.endedAt === null || typeof value.endedAt === 'string') &&
     (value.endReason === null || isEndReason(value.endReason)) &&
     typeof value.serverTime === 'string'
+  )
+}
+
+function isFocusTask(value: unknown): value is FocusTask {
+  if (!isRecord(value)) return false
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    (value.emoji === undefined || typeof value.emoji === 'string') &&
+    typeof value.iconTone === 'string' &&
+    ICON_TONES.includes(value.iconTone) &&
+    isInteger(value.durationMinutes) &&
+    isInteger(value.focusedSeconds) &&
+    typeof value.completed === 'boolean'
+  )
+}
+
+export function isActiveFocusResponse(
+  value: unknown,
+): value is ActiveFocusResponse {
+  return (
+    isRecord(value) &&
+    (value.session === null || isFocusSession(value.session)) &&
+    (value.task === null || isFocusTask(value.task))
   )
 }

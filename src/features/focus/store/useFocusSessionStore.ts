@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { ApiError } from '@/lib/api-client'
 import type {
+  ActiveFocusResponse,
   CompletedTaskNotice,
   FocusServerStatus,
   FocusSession,
@@ -32,6 +33,8 @@ interface FocusSessionState {
   endsAt: number | null
   /** 服务端时间 - 本地时间，用于按 serverTime 校正倒计时 */
   serverOffsetMs: number
+  /** 最近一次已应用响应的 serverTime，避免旧响应覆盖新状态 */
+  lastServerTimeMs: number
   taskCompleted: boolean
   isBusy: boolean
   completedTask: CompletedTaskNotice | null
@@ -43,6 +46,8 @@ interface FocusSessionState {
   terminate: () => Promise<FocusSession | null>
   complete: () => Promise<FocusSession | null>
   updateRemaining: (remainingMs: number) => void
+  /** 进入专注页时用 GET /active 的结果恢复会话 */
+  restoreActive: (active: ActiveFocusResponse) => void
   reset: () => void
   clearCompletedTask: () => void
 }
@@ -58,6 +63,7 @@ const INITIAL_STATE = {
   startedAt: null,
   endsAt: null,
   serverOffsetMs: 0,
+  lastServerTimeMs: 0,
   taskCompleted: false,
   isBusy: false,
   completedTask: null,
@@ -101,15 +107,15 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => {
       startedAt: Date.parse(session.startedAt),
       endsAt: serverTimeMs + remainingMs,
       serverOffsetMs: serverTimeMs - receivedAt,
+      lastServerTimeMs: serverTimeMs,
       taskCompleted: session.taskCompleted,
+      completedTask: null,
     })
   }
 
   function applyTerminal(session: FocusSession, task: FocusTask | null): void {
     const completedTask =
-      task !== null &&
-      session.taskCompleted &&
-      session.status !== 'timeout'
+      task !== null && session.taskCompleted
         ? {
             title: task.title,
             focusedSeconds: task.focusedSeconds + session.accumulatedSeconds,
@@ -118,6 +124,7 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => {
 
     set({
       ...INITIAL_STATE,
+      lastServerTimeMs: Date.parse(session.serverTime),
       taskCompleted: session.taskCompleted,
       completedTask,
     })
@@ -284,6 +291,47 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => {
 
     updateRemaining: (remainingMs) => {
       set({ remainingMs: Math.max(0, remainingMs) })
+    },
+
+    restoreActive: (active) => {
+      const { session, task } = active
+
+      if (!session) {
+        if (get().status === 'idle' && get().sessionId === null) return
+        get().reset()
+        return
+      }
+
+      const current = get()
+      const serverTimeMs = Date.parse(session.serverTime)
+      // 刷新时本地为空，正常应用；本地已有更新状态时，旧 active 快照不能覆盖
+      if (serverTimeMs < current.lastServerTimeMs) return
+      if (
+        current.sessionId === session.id &&
+        current.accumulatedSeconds > session.accumulatedSeconds
+      ) {
+        return
+      }
+
+      // task = null 且 session 带 taskId：任务已被删除，不展示旧标题
+      const snapshot =
+        task ??
+        (session.taskId
+          ? {
+              id: session.taskId,
+              title: '任务已不存在',
+              emoji: '⚠️',
+              iconTone: 'neutral' as const,
+              durationMinutes: Math.max(
+                1,
+                Math.round(session.plannedSeconds / 60),
+              ),
+              focusedSeconds: 0,
+              completed: session.taskCompleted,
+            }
+          : null)
+
+      apply(session, snapshot)
     },
 
     reset: () => {

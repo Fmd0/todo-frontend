@@ -30,7 +30,7 @@ export function useFocusHeartbeat(): void {
   useEffect(() => {
     if (status !== 'running' || !sessionId) return
 
-    const timer = window.setInterval(() => {
+    function sync(): void {
       void sendHeartbeat()
         .then((session) => {
           if (!session || !mountedRef.current) return
@@ -41,8 +41,8 @@ export function useFocusHeartbeat(): void {
 
           if (session.status === 'completed' && !session.taskCompleted) {
             toast.success('本次专注已完成')
-          } else if (session.status === 'timeout') {
-            toast.error('专注已超时，已结束')
+          } else if (session.status === 'paused') {
+            toast('专注已暂停，可点击继续')
           } else if (session.status === 'terminated') {
             if (session.endReason === 'task_deleted') {
               toast.error('任务已被删除，专注已结束')
@@ -59,8 +59,11 @@ export function useFocusHeartbeat(): void {
           }
           // 网络错误不打断本地计时，下一次心跳继续重试
         })
-    }, HEARTBEAT_MS)
+    }
 
+    // 恢复 running 会话时立即结算一次，校正 accumulatedSeconds 与倒计时
+    sync()
+    const timer = window.setInterval(sync, HEARTBEAT_MS)
     return () => window.clearInterval(timer)
   }, [status, sessionId, sendHeartbeat, reset, queryClient])
 }

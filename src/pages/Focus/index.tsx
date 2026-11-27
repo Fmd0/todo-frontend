@@ -1,4 +1,4 @@
-import { LoaderCircle, TimerReset } from 'lucide-react'
+import { LoaderCircle, RefreshCw, TimerReset } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import {
   notifyFocusError,
 } from '@/features/focus/focusErrors'
 import { formatFocusClock, formatFocusCountdown } from '@/features/focus/focusFormat'
+import { useActiveFocusQuery } from '@/features/focus/useActiveFocus'
 import { useFocusHeartbeat } from '@/features/focus/useFocusHeartbeat'
 import { useFocusSessionStore } from '@/features/focus/store/useFocusSessionStore'
 import { todoQueryKeys } from '@/hooks/useTodos'
@@ -24,9 +25,13 @@ function Focus() {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES)
   const [confirmingEnd, setConfirmingEnd] = useState(false)
   const queryClient = useQueryClient()
+  const activeQuery = useActiveFocusQuery()
   useFocusHeartbeat()
 
   const status = useFocusSessionStore((state) => state.status)
+  const hasLocalSession = useFocusSessionStore(
+    (state) => state.sessionId !== null,
+  )
   const task = useFocusSessionStore((state) => state.task)
   const remainingMs = useFocusSessionStore((state) => state.remainingMs)
   const totalMs = useFocusSessionStore((state) => state.totalMs)
@@ -46,6 +51,9 @@ function Focus() {
     (state) => state.clearCompletedTask,
   )
 
+  // 进入专注页必须查询一次活跃会话，useActiveFocusQuery 会把结果写回 store
+  const isRestoring = !hasLocalSession && activeQuery.isPending
+
   const invalidateTasks = useCallback((): void => {
     void queryClient.invalidateQueries({ queryKey: todoQueryKeys.all })
   }, [queryClient])
@@ -60,10 +68,6 @@ function Focus() {
       if (session.status === 'completed') {
         // taskCompleted = true 时由完成弹窗提示，避免重复
         if (!session.taskCompleted) toast.success('本次专注已完成')
-        return
-      }
-      if (session.status === 'timeout') {
-        toast.error('专注已超时，已结束')
         return
       }
       if (session.status === 'terminated') {
@@ -178,6 +182,39 @@ function Focus() {
         notifyFocusError(error, '继续失败')
       }
     }
+  }
+
+  if (!hasLocalSession && activeQuery.isError) {
+    return (
+      <div className="focus-gradient relative -mx-5 -mb-24 flex min-h-[100svh] flex-col items-center justify-center gap-4 bg-white px-6 text-center">
+        <p className="text-[15px] text-ink-muted">无法恢复专注状态</p>
+        <button
+          type="button"
+          onClick={() => {
+            void activeQuery.refetch()
+          }}
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-secondary px-5 text-[14px] font-semibold text-ink transition-[filter] hover:brightness-[0.97]"
+        >
+          <RefreshCw className="size-4" aria-hidden="true" />
+          重新加载
+        </button>
+      </div>
+    )
+  }
+
+  if (isRestoring) {
+    return (
+      <div
+        aria-busy="true"
+        className="focus-gradient relative -mx-5 -mb-24 flex min-h-[100svh] flex-col items-center justify-center gap-3 bg-white"
+      >
+        <LoaderCircle
+          className="size-6 animate-spin text-ink-muted"
+          aria-hidden="true"
+        />
+        <p className="text-[14px] text-ink-muted">正在恢复专注状态</p>
+      </div>
+    )
   }
 
   return (

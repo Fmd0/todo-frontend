@@ -1,17 +1,19 @@
 import { ApiError, apiRequest } from '@/lib/api-client'
-import type { FocusSession } from '@/types/focus'
-import { isFocusSession } from './guards'
+import type { ActiveFocusResponse, FocusSession } from '@/types/focus'
+import { isActiveFocusResponse, isFocusSession } from './guards'
 
 const FOCUS_PATH = '/api/focus-sessions'
 
+function invalidResponse(): ApiError {
+  return new ApiError({
+    status: 0,
+    code: 'INVALID_RESPONSE',
+    message: '服务响应异常，请稍后重试',
+  })
+}
+
 function parseSession(payload: unknown): FocusSession {
-  if (!isFocusSession(payload)) {
-    throw new ApiError({
-      status: 0,
-      code: 'INVALID_RESPONSE',
-      message: '服务响应异常，请稍后重试',
-    })
-  }
+  if (!isFocusSession(payload)) throw invalidResponse()
   return payload
 }
 
@@ -30,6 +32,16 @@ export async function startFocusSession(
     body: input,
   })
   return parseSession(payload)
+}
+
+export async function fetchActiveFocusSession(
+  accessToken: string,
+): Promise<ActiveFocusResponse> {
+  const payload = await apiRequest<unknown>(`${FOCUS_PATH}/active`, {
+    token: accessToken,
+  })
+  if (!isActiveFocusResponse(payload)) throw invalidResponse()
+  return payload
 }
 
 async function sessionAction(

@@ -31,10 +31,6 @@ export function useFocusLeave(): () => Promise<void> {
         if (session.taskCompleted) clearCompletedTask()
         return
       }
-      if (session?.status === 'timeout') {
-        toast.error('专注已超时，已结束')
-        return
-      }
       if (session?.status === 'terminated') {
         if (session.endReason === 'task_deleted') {
           toast.error('任务已被删除，专注已结束')
