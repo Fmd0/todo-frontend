@@ -17,13 +17,17 @@ function HeaderTopBar({ onAdd }: HeaderTopBarProps) {
           type="button"
           aria-label={`连续打卡 ${streakDays} 天`}
           aria-describedby="streak-tooltip"
-          className="flex h-8 items-center gap-1.5 rounded-full bg-surface/80 px-3 ring-1 ring-line/60 transition-colors hover:bg-surface focus-visible:bg-surface"
+          className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 shadow-[0_6px_16px_-12px_rgba(24,20,40,0.28)] transition-colors hover:bg-secondary focus-visible:bg-secondary"
         >
-          <Flame className="size-4 text-danger" aria-hidden="true" />
-          <span className="text-[13px] leading-none font-semibold text-ink-strong tabular-nums">
+          <Flame
+            className="size-5 fill-brand/10 text-brand"
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
+          <span className="text-[15px] leading-none font-semibold text-ink-strong tabular-nums">
             {streakDays}
           </span>
-          <span className="text-[10px] leading-none font-medium text-ink-muted">
+          <span className="text-[11px] leading-none font-medium text-ink-muted">
             天
           </span>
         </button>
@@ -31,7 +35,7 @@ function HeaderTopBar({ onAdd }: HeaderTopBarProps) {
         <div
           id="streak-tooltip"
           role="tooltip"
-          className="pointer-events-none invisible absolute top-0 left-full z-30 ml-2 w-max max-w-[200px] rounded-[16px] border border-line bg-surface px-3 py-2 opacity-0 shadow-[0_18px_46px_-18px_rgba(24,20,40,0.32)] transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          className="pointer-events-none invisible absolute top-1/2 left-full z-30 ml-2 w-max max-w-[200px] -translate-y-1/2 rounded-[16px] border border-line bg-surface px-3 py-2 opacity-0 shadow-[0_18px_46px_-18px_rgba(24,20,40,0.32)] transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
         >
           <p className="text-[12px] font-semibold text-ink-strong">
             连续打卡 {streakDays} 天
@@ -42,12 +46,12 @@ function HeaderTopBar({ onAdd }: HeaderTopBarProps) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center rounded-full border border-line bg-surface p-0.5">
+      <div className="flex h-11 shrink-0 items-center rounded-full border border-line bg-surface p-0.5 shadow-[0_6px_16px_-12px_rgba(24,20,40,0.28)]">
         <button
           type="button"
           aria-label="新增任务"
           onClick={onAdd}
-          className="grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-secondary"
+          className="grid size-10 place-items-center rounded-full text-ink-strong transition-colors hover:bg-secondary"
         >
           <Plus className="size-6" aria-hidden="true" />
         </button>
