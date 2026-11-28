@@ -18,19 +18,7 @@ export function getProfileAvatar(avatarId: string): ProfileAvatarOption {
   )
 }
 
-/** 本周每天专注分钟数，用于个人中心的小柱状图 */
-export const WEEKLY_FOCUS_MINUTES = [
-  { day: '一', minutes: 30 },
-  { day: '二', minutes: 55 },
-  { day: '三', minutes: 20 },
-  { day: '四', minutes: 70 },
-  { day: '五', minutes: 45 },
-  { day: '六', minutes: 85 },
-  { day: '日', minutes: 35 },
-]
-
 /** 个人中心展示用的静态资料数字 */
 export const PROFILE_STATS = {
   totalFocusHours: 128,
-  streakDays: 12,
 } as const

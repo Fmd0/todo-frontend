@@ -17,6 +17,7 @@ import { ProfileStats } from '@/features/profile/components/ProfileStats'
 import { RedeemedGiftList } from '@/features/profile/components/RedeemedGiftList'
 import { WeeklyFocusCard } from '@/features/profile/components/WeeklyFocusCard'
 import { getProfileAvatar } from '@/features/profile/constants'
+import { useFocusStreakQuery } from '@/hooks/useFocusStats'
 import { useRedemptionsQuery } from '@/hooks/useMall'
 
 function Profile() {
@@ -26,6 +27,8 @@ function Profile() {
   const logout = useAuthStore((state) => state.logout)
   const redemptionsQuery = useRedemptionsQuery()
   const redeemedGifts = redemptionsQuery.data ?? []
+  const streakQuery = useFocusStreakQuery()
+  const streakDays = streakQuery.data?.currentStreakDays ?? 0
   const updateProfile = useUpdateProfileMutation()
   const [editing, setEditing] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -71,7 +74,10 @@ function Profile() {
         }}
       />
 
-      <ProfileStats redeemedCount={redeemedGifts.length} />
+      <ProfileStats
+        redeemedCount={redeemedGifts.length}
+        streakDays={streakDays}
+      />
 
       <WeeklyFocusCard />
 

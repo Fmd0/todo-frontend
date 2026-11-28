@@ -40,6 +40,8 @@ export function useMallOverviewQuery(): UseQueryResult<MallOverview, Error> {
     queryKey: mallQueryKeys.overview,
     queryFn: () => fetchMallOverview(tokenOrThrow(accessToken)),
     enabled: Boolean(accessToken),
+    // 专注奖励经 Kafka 最终一致，进入商城时重新读取最新余额
+    staleTime: 0,
   })
 }
 

@@ -1,5 +1,5 @@
 import { Flame, Plus } from 'lucide-react'
-import { PROFILE_STATS } from '@/features/profile/constants'
+import { useFocusStreakQuery } from '@/hooks/useFocusStats'
 
 export interface HeaderTopBarProps {
   onAdd: () => void
@@ -7,7 +7,8 @@ export interface HeaderTopBarProps {
 
 /** 顶部栏：左侧连续打卡天数，右侧新增任务 */
 function HeaderTopBar({ onAdd }: HeaderTopBarProps) {
-  const streakDays = PROFILE_STATS.streakDays
+  const streakQuery = useFocusStreakQuery()
+  const streakDays = streakQuery.data?.currentStreakDays ?? 0
 
   return (
     <div className="flex items-center justify-between gap-2">
@@ -36,7 +37,7 @@ function HeaderTopBar({ onAdd }: HeaderTopBarProps) {
             连续打卡 {streakDays} 天
           </p>
           <p className="mt-0.5 text-[10px] leading-relaxed text-ink-muted">
-            每天完成任务即可延续记录
+            每天专注 2 分钟即可延续记录
           </p>
         </div>
       </div>

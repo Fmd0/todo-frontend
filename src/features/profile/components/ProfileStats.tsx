@@ -2,13 +2,14 @@ import { PROFILE_STATS } from '../constants'
 
 export interface ProfileStatsProps {
   redeemedCount: number
+  streakDays: number
 }
 
 /** 三个简洁的个人数据，撑起页面中段 */
-function ProfileStats({ redeemedCount }: ProfileStatsProps) {
+function ProfileStats({ redeemedCount, streakDays }: ProfileStatsProps) {
   const stats = [
     { label: '累计专注', value: PROFILE_STATS.totalFocusHours, unit: '小时' },
-    { label: '连续专注', value: PROFILE_STATS.streakDays, unit: '天' },
+    { label: '连续专注', value: streakDays, unit: '天' },
     { label: '已兑换', value: redeemedCount, unit: '件' },
   ]
 
