@@ -1,32 +1,105 @@
-# React + TypeScript + Vite
+# 任务清单 + 专注计时
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+把一天的任务按时间段排好，用专注计时逐个完成，再用专注时长参与排行榜、赚积分兑换礼品。
 
-Currently, two official plugins are available:
+## 功能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+应用有 5 个主要页面：**任务清单、专注计时、排行榜、积分商城、个人中心**，通过底部导航切换。未登录也能使用清单，其余四个页面需要登录。整体流程是：先在清单里安排任务，再进入专注模式计时完成，最后用专注时长参与排名、赚取积分。
 
-## React Compiler
+### 任务清单
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **按天安排**：每天一张清单，用顶部一周日期条或月历切换日期；登录后任务会自动保存，每条任务只属于一个日期。
+- **按时间段整理**：任务分「随时、上午、下午、晚上」四组，完成的任务进入「完成」组；每组显示数量，可以收起或展开，空分组也能直接新建。
+- **新增与编辑**：输入名称、选好时间段即可创建；详细信息里还能设置日期、预计时长、备注和图标，图标会根据标题自动推荐。
+- **任务卡片与专注入口**：卡片显示图标、名称和预计时长，已开始专注的还会显示已专注时间；点右侧播放按钮可开始专注，外圈显示任务进度。
+- **完成与删除**：专注累计达到预计时长后任务自动完成并移入「完成」组，已完成任务只能查看；未完成任务可编辑或删除，删除前会确认。
 
-## Expanding the Oxlint configuration
+### 专注计时
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+- **两种模式**：自由专注自己定一个时长；任务专注从任务卡片进入，专注时间会算到任务上。
+- **选择时长**：在圆环上点击或拖动，选择 1–60 分钟，点「开始」即可计时。
+- **专注过程**：页面显示当前任务、开始与结束时间、剩余倒计时和进度环；随时可以暂停、继续，或确认后结束。
+- **离开与恢复**：通过底部导航离开会先确认并自动暂停；刷新或回来后会接着显示刚才的进度，不用重新计时。
+- **完成与结算**：倒计时结束自动结算；任务累计达到预计时长会弹出完成提示，确认后撒礼花，没完成的时间也会保留。
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### 排行榜
+
+- **日榜与周榜**：切换查看今天和本周的专注排名，按累计专注时长从高到低排序。
+- **前三名**：用领奖台展示冠亚季军，配金、银、铜牌和更大的头像。
+- **前十名与我**：列出第 4–10 名；自己的名字标「我」并高亮，另有排名卡显示名次、时长和与上一名的差距。
+- **榜单状态**：显示参与人数和周期；没人上榜、加载失败都有提示，停留页面会自动刷新。
+
+### 积分商城
+
+- **积分概况**：显示当前余额、今天和本周获得的积分，并提供「去专注」入口；每专注 1 秒获得 10 积分，结束后自动入账。
+- **礼品列表**：双列展示插画、名称、说明和所需积分，部分带「限量」「新品」角标。
+- **兑换流程**：积分不足时按钮置灰；点兑换会二次确认并显示兑换后余额，成功后余额和记录立即更新。
+- **兑换记录**：已兑换的礼品会出现在个人中心的「我的礼品」里，加载失败可以重试。
+
+### 个人中心
+
+- **个人资料**：显示头像和昵称，可以修改昵称并从 8 个预置头像中选择。
+- **个人数据**：展示累计专注、连续专注天数和已兑换数量；其中累计专注目前是固定展示值。
+- **本周专注**：用柱状图展示周一到周日的专注时长和本周总时长，并自动和上周对比。
+- **我的礼品**：列出已兑换礼品的名称、兑换日期和消耗积分；没有记录时可以直接去商城。
+- **退出登录**：退出前会确认；有正在进行的专注会先结束，然后回到访客状态。
+
+## 技术栈
+
+| 技术 | 版本 | 在项目里做什么 |
+| --- | --- | --- |
+| React | 19 | 构建页面与组件 |
+| TypeScript | 6 | 类型约束，接口数据带运行时类型守卫 |
+| Vite | 8 | 开发服务器、生产构建、路由分包 |
+| React Router | 8 | 路由、嵌套布局、懒加载、URL 查询参数 |
+| TanStack Query | 5 | 服务端数据请求、缓存、失效与定时刷新 |
+| Zustand | 5 | 登录态、专注会话、任务弹窗等客户端状态 |
+| Tailwind CSS | 4 | 全部样式；颜色、圆角、渐变统一走 CSS 变量 |
+| shadcn/ui 风格组件 + Radix UI | — | Dialog、Popover、Sheet 等无障碍基础组件 |
+| class-variance-authority / clsx / tailwind-merge | — | 组件样式变体与 `cn()` className 合并 |
+| lucide-react | — | 界面图标 |
+| date-fns | 4 | 日期格式化、周 / 月计算，使用中文 locale |
+| sonner | 2 | 全局轻提示（toast） |
+| @formkit/auto-animate | 0.10 | 任务列表增删动画 |
+| canvas-confetti | 1.9 | 完成任务时的礼花，动态加载，不进首屏包 |
+| Oxlint | 1 | 代码检查 |
+
+## 目录结构
+
+```text
+src/
+├─ pages/           页面（每个路由一个目录，全部懒加载）
+├─ layouts/         布局：底部导航 + Outlet
+├─ features/        业务模块
+│  ├─ auth/         注册登录、登录态、路由守卫
+│  ├─ todos/        任务清单、表单、操作弹窗
+│  ├─ focus/        专注计时、心跳、会话状态
+│  ├─ leaderboard/  日榜 / 周榜
+│  ├─ mall/         积分商城、兑换
+│  └─ profile/      个人资料、周专注、兑换记录
+├─ components/ui/   基础 UI（button、dialog、sheet、popover…）
+├─ hooks/           跨模块数据 hooks（useTodos、useMall…）
+├─ lib/             请求封装、日期工具、常量、访客 mock
+├─ types/           全局 TypeScript 类型
+└─ routes.tsx       路由集中定义
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+每个业务模块内部按 `api.ts`（接口）、`components/`（组件）、`hooks/`（逻辑）、`store/`（状态）、`guards.ts`（类型校验）拆分。
+
+## 快速开始
+
+需要 Node.js 22+ 和 pnpm。
+
+```bash
+pnpm install
+pnpm dev      # 本地开发，默认 http://localhost:5173
+pnpm build    # 类型检查 + 构建到 dist/
+pnpm preview  # 预览构建产物
+pnpm lint     # 运行 Oxlint
+```
+
+接口地址默认是 `http://localhost:8080`，可以在 `.env.local` 中覆盖：
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080
+```
